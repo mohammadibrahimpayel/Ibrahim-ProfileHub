@@ -289,7 +289,6 @@ export function LiveChatWidget({
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
-  const prewarmedGreetingKeysRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     callActiveRef.current = callActive;
@@ -405,15 +404,6 @@ export function LiveChatWidget({
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen]);
-
-  useEffect(() => {
-    if (!isOpen || !geminiConfigured || isStaticHostingRuntime()) return;
-    const greeting = buildVoiceCallGreeting(lang, activePersona.name[lang]);
-    const key = `${lang}:phone:${activePersona.id}:${greeting}`;
-    if (prewarmedGreetingKeysRef.current.has(key)) return;
-    prewarmedGreetingKeysRef.current.add(key);
-    void fetchTtsAudioDataUrl(greeting, lang, 'phone');
-  }, [isOpen, geminiConfigured, lang, activePersona]);
 
   useEffect(() => {
     if (callLogRef.current) {
@@ -1065,13 +1055,12 @@ export function LiveChatWidget({
     if (!clean) return false;
 
     const cacheKey = `${targetLang}:${callStyle}:${activePersona.id}:${activePersona.voiceGender}:${clean}`;
-    // If complete audio is already cached/in-flight on client or stream returned 204/404, use /api/tts directly
+    // Only bypass streaming when complete audio is already cached in memory or endpoint returned 404
     if (
       isStaticHostingRuntime() ||
       geminiConfigured === false ||
       streamDisabledRef.current ||
-      ttsClientCacheRef.current.has(cacheKey) ||
-      inFlightTtsRef.current.has(cacheKey)
+      ttsClientCacheRef.current.has(cacheKey)
     ) {
       return false;
     }
@@ -1085,7 +1074,7 @@ export function LiveChatWidget({
       () => {
         controller.abort();
       },
-      targetLang === 'bn' ? 3900 : 3200
+      targetLang === 'bn' ? 5200 : 4200
     );
 
     try {
@@ -1113,12 +1102,18 @@ export function LiveChatWidget({
         }
         return false;
       }
+      // Guard against SPA HTML fallbacks or proxy auth pages returned with HTTP 200
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      if (contentType.includes('text/html') || contentType.includes('application/json')) {
+        controller.abort();
+        return false;
+      }
       if (mySpeechSeq !== ttsSeqRef.current) return true;
 
       if (ctx.state === 'suspended') {
         await Promise.race([
           ctx.resume().catch(() => {}),
-          new Promise((r) => setTimeout(r, 120)),
+          new Promise((r) => setTimeout(r, 250)),
         ]);
       }
       if (ctx.state === 'suspended') {
@@ -1606,9 +1601,6 @@ export function LiveChatWidget({
     const assistantName = activePersona.name[initialCallLang];
     const greeting = buildVoiceCallGreeting(initialCallLang, assistantName);
 
-    // Pre-fetch greeting TTS immediately (deduplicated via inFlightTtsRef)
-    void fetchTtsAudioDataUrl(greeting, initialCallLang, 'phone');
-
     setCallLang(initialCallLang);
     callLangRef.current = initialCallLang;
     setMicMuted(false);
@@ -1657,7 +1649,7 @@ export function LiveChatWidget({
       ]);
 
       void speakAssistantReply(greeting, initialCallLang);
-    }, 240);
+    }, 120);
   };
 
   const endLiveCall = () => {

@@ -1303,7 +1303,7 @@ async function startServer() {
 
         firstByteTimer = setTimeout(() => {
           if (!headersSent) finish();
-        }, lang === 'bn' ? 3600 : 3000);
+        }, lang === 'bn' ? 4800 : 3800);
         maxTimer = setTimeout(finish, lang === 'bn' ? 14000 : 12000);
 
         try {
