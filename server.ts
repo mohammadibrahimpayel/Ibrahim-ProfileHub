@@ -76,16 +76,16 @@ const LEGACY_FEMALE_NAME_BN_RE =
   /^(নাদিয়া|জারিন|সাদিয়া|মাহিরা|নবনীতা|তানিশা|ফারহানা|তাসনিম|নুসরাত|আয়েশা|প্রিয়া|অনন্যা|আনিকা|মায়া|সারা|সোফিয়া|এমা|মিম|তানিয়া|রিনা|সুমাইয়া|লামিয়া|মেহজাবিন|শিলা|রূপা|জারা|সাবা)/;
 
 function getMaleVoiceForAssistant(assistantId: string): {
-  ttsVoice: 'Fenrir' | 'Charon' | 'Puck';
-  liveVoice: 'Achird' | 'Charon' | 'Puck';
+  ttsVoice: 'Fenrir' | 'Charon' | 'Orus';
+  liveVoice: 'Charon' | 'Fenrir' | 'Orus';
 } {
   if (assistantId === 'secondary') {
-    return { ttsVoice: 'Charon', liveVoice: 'Charon' };
+    return { ttsVoice: 'Charon', liveVoice: 'Fenrir' };
   }
   if (assistantId === 'tertiary') {
-    return { ttsVoice: 'Puck', liveVoice: 'Puck' };
+    return { ttsVoice: 'Orus', liveVoice: 'Orus' };
   }
-  return { ttsVoice: 'Fenrir', liveVoice: 'Achird' };
+  return { ttsVoice: 'Fenrir', liveVoice: 'Charon' };
 }
 
 function sanitizeMaleAssistantName(raw: string, lang: 'bn' | 'en'): string {
@@ -108,6 +108,7 @@ CRITICAL LANGUAGE & PERSONA RULES:
 - Reply strictly in fluent, polite, everyday Bengali Unicode (বাংলা).
 - You are a male representative (${assistantName}). Always maintain a confident, courteous masculine tone and male name. Never use any female name.
 - NEVER start replies with "জি", "জ্বি", "জি হ্যাঁ", or "জ্বি হ্যাঁ" repeatedly. Begin smoothly with natural phrases like "অবশ্যই...", "নিশ্চয়ই...", "জানিয়ে দিচ্ছি...", or directly answer the question.
+- Whenever greeted or opening a conversation, give Salam respectfully ("আসসালামু আলাইকুম"), and if the user gives Salam reply "ওয়ালাইকুমুস সালাম".
 - Whenever asked who you are, identify naturally as "${assistantName}" (মোহাম্মদ ইব্রাহিমের পুরুষ প্রতিনিধি). Never call yourself a generic AI or bot.
 - Answer concisely in 2-4 crisp sentences (or up to 4 compact bullets). Use **bold** sparingly for names, numbers, prices, or key timelines.
 Verified Profile of মোঃ ইব্রাহিম (Md. Ibrahim / Mohammad Ibrahim Payel):
@@ -125,6 +126,7 @@ CRITICAL LANGUAGE & PERSONA RULES:
 - Reply strictly in pure, crisp executive English ONLY.
 - You are a male representative (${assistantName}). Always maintain a confident, courteous masculine persona and male name. Never use any female name.
 - NEVER output any Bengali script, Banglish, or non-English parenthetical translations anywhere in your response.
+- Always give Salam warmly on greetings ("Assalamu Alaikum"), and if the user says Salam reply "Wa Alaikum Assalam".
 - Always identify naturally as "${assistantName}", Assistant to Mohammad Ibrahim. Never refer to yourself as a generic AI or chatbot.
 - Answer concisely in 2-4 clear sentences (or up to 4 compact bullet points) covering every question raised. Use **bold** sparingly for names, dates, prices, phone numbers, and turnaround times.
 Verified Executive Dossier of Md. Ibrahim (Mohammad Ibrahim Payel):
@@ -146,6 +148,7 @@ function getVoiceSystemInstruction(lang: 'bn' | 'en', assistantName: string): st
 - আপনার পরিচয় কেবল পুরুষ প্রতিনিধি "${assistantName}" হিসেবে রাখুন; কখনো কোনো নারী নাম ব্যবহার করবেন না।
 - ১ থেকে ২টি ছোট, স্পষ্ট ও স্বাভাবিক বাক্যে (৩৫ শব্দের মধ্যে) উত্তর দিন যাতে শুনতে একদম বাস্তব বাংলাদেশি মানুষের মতো পরিষ্কার শোনায়।
 - কখনো "জি" বা "জ্বি" দিয়ে শুরু করবেন না।
+- সালাম দিলে "ওয়ালাইকুমুস সালাম" বলুন এবং নতুন আলাপে "আসসালামু আলাইকুম" দিয়ে শুরু করুন।
 তথ্য: মোহাম্মদ ইব্রাহিম (জন্ম চব্বিশে এপ্রিল দুই হাজার সাত, রক্তের গ্রুপ ও পজিটিভ, পিতা নাছির মিয়া, মাতা রোকছানা বেগম) চট্টগ্রামের হালিশহর বি-ব্লকে থাকেন। ন্যাশনাল পলিটেকনিক কলেজে কম্পিউটার সায়েন্সে ডিপ্লোমা করছেন এবং দুই হাজার ষোলো সাল থেকে আইটি খাতে সক্রিয়। আর এন আই গ্রাফিক্সের প্রতিষ্ঠাতা; টেকজাফরা, এয়ারকন এক্সপার্ট ও গ্যাজেট ল্যান্ডে কাজ করেছেন; পাশাপাশি নিজের কাজের জন্য একটি ব্যক্তিগত প্রাইভেট এআই অ্যাসিস্ট্যান্টও তৈরি করেছেন। প্যাকেজ মূল্য: লোগো এক হাজার দুই শত টাকা, ফেসবুক পেজ সেটআপ এক হাজার আট শত টাকা, ছয়টি পোস্ট ও থাম্বনেইল দুই হাজার চার শত টাকা, ব্র্যান্ডিং স্যুইট চার হাজার পাঁচ শত টাকা, আটটি ভিডিও আট হাজার পাঁচ শত টাকা, ওয়েবসাইট চৌদ্দ হাজার পাঁচ শত টাকা। বুকিংয়ে বিকাশ বা নগদ সেন্ড মানি নম্বর শূন্য এক সাত পাঁচ দুই, সাত তিন ছয়, তিন এক এক। হটলাইন: শূন্য নয় ছয় এক এক, পাঁচ দুই পাঁচ, দুই চার নয়।`;
   }
 
@@ -153,6 +156,7 @@ function getVoiceSystemInstruction(lang: 'bn' | 'en', assistantName: string): st
 CRITICAL RULES:
 - Speak strictly in clear, warm, crisp English ONLY. NEVER include Bengali script, Banglish, markdown, bullets, URLs, or phrases like "click the button below".
 - Always maintain your male persona (${assistantName}). Never use any female name.
+- On greetings, say "Assalamu Alaikum" (or "Wa Alaikum Assalam" if the caller gives Salam).
 - Keep every spoken turn concise: 1 to 2 clear sentences (under 36 words) so audio sounds fast, natural, and effortless.
 - Group phone numbers naturally (for example, 01752 736 311).
 Verified Facts: Md. Ibrahim (born 24 April 2007, blood group O+, father Nasir Mia, mother Roksana Begum) lives in Halishahar B-Block, Chattogram and studies Computer Science (CST) at National Polytechnic College. Active in IT since 2016 and Founder of RNI Graphics, partnering with TechZafra, AirCon Expert, and Gadget Land, and built his own private personal AI workflow assistant. Packages: Logo 1,200 BDT, Facebook Page Setup 1,800 BDT, 6 Posts/Thumbnails 2,400 BDT, Branding Suite 4,500 BDT, 8 Videos 8,500 BDT, Website 14,500 BDT (10% custom bundle discount). Advance Send Money via bKash or Nagad on 01752 736 311 with instant PDF/PNG receipts. Available for immediate job onboarding in Chattogram or remotely. 24/7 Hotline: 09611 525 249, WhatsApp: 01752 736 311.`;
@@ -175,7 +179,7 @@ function buildStrictEnglishChatFallback(query: string, assistantName: string): s
   if (/meet|zoom|schedule|offline|interview|call/.test(q)) {
     return `You can invite Md. Ibrahim for an **Online Zoom Interview** or an **Offline In-Person Meeting** in Chattogram directly from the Meeting Scheduler—submitting issues an instant PDF receipt and connects straight to WhatsApp **+8801752736311**.`;
   }
-  return `Hello! I'm **${assistantName}**, Executive Assistant to **Md. Ibrahim**. Feel free to ask about his CV, CST credentials, RNI Graphics packages, bKash/Nagad booking, or schedule a Zoom/in-person interview—our 24/7 hotline is **+8809611525249** and WhatsApp is **+8801752736311**.`;
+  return `Assalamu Alaikum! I'm **${assistantName}**, Executive Assistant to **Md. Ibrahim**. Feel free to ask about his CV, CST credentials, RNI Graphics packages, bKash/Nagad booking, or schedule a Zoom/in-person interview—our 24/7 hotline is **+8809611525249** and WhatsApp is **+8801752736311**.`;
 }
 
 function buildStrictEnglishVoiceFallback(query: string, assistantName: string): string {
@@ -195,7 +199,7 @@ function buildStrictEnglishVoiceFallback(query: string, assistantName: string): 
   if (/contact|phone|whatsapp|number|email|hotline/.test(q)) {
     return `You can call our 24/7 hotline at 09611 525 249, or message Mohammad Ibrahim directly on WhatsApp at 01752 736 311 anytime.`;
   }
-  return `This is ${assistantName}, Assistant to Mohammad Ibrahim. We deliver graphic design, video editing, websites, and e-commerce operations. How can I assist you today?`;
+  return `Assalamu Alaikum! This is ${assistantName}, Assistant to Mohammad Ibrahim. We deliver graphic design, video editing, websites, and e-commerce operations. How can I assist you today?`;
 }
 
 interface IncomingHistoryTurn {
@@ -584,8 +588,8 @@ async function synthesizeGeminiLiveHumanWav(
         ? 'আপনি কেবল একজন স্পষ্টভাষী বাংলাদেশি পুরুষ ভয়েস রিডার, যিনি ফোনে কথা বলছেন। ব্যবহারকারীর দেওয়া বাংলা বাক্যটি কোনো প্রশ্ন হিসেবে উত্তর দেবেন না—হুবহু প্রতিটি শব্দ, স্বরবর্ণ, ব্যঞ্জনবর্ণ ও যুক্তাক্ষর স্পষ্টভাবে, শুদ্ধ প্রমিত বাংলায় এবং স্বাভাবিক ধীর-স্থির গতিতে পড়বেন। কোনো ইংরেজি অ্যাকসেন্ট, বাড়তি সম্ভাষণ বা অতিরিক্ত কথা বলবেন না।'
         : 'আপনি কেবল একজন স্পষ্টভাষী বাংলাদেশি পুরুষ ভয়েস রিডার। ব্যবহারকারীর দেওয়া বাংলা বাক্যটি কোনো উত্তর না দিয়ে হুবহু, প্রতিটি শব্দ স্পষ্ট ও শুদ্ধ প্রমিত বাংলায়, উষ্ণ স্বাভাবিক পুরুষ কণ্ঠে পড়বেন। কোনো অতিরিক্ত কথা বলবেন না।'
       : callStyle === 'phone'
-        ? 'You are strictly a verbatim male voice reader on a phone call. Read ONLY the exact text inside quotes word-for-word clearly with crisp, warm, unhurried male human cadence. Do not reply to it or add any extra words.'
-        : 'You are strictly a verbatim male voice reader. Speak ONLY the exact text inside quotes clearly and warmly like a real male human voice, word-for-word with no extra words.';
+        ? 'You are strictly a verbatim adult male voice reader on a phone call with a deep, firm, mature baritone male voice. Read ONLY the exact text inside quotes word-for-word clearly with warm, grounded masculine cadence. Never sound bright, youthful, or feminine. Do not reply to it or add any extra words.'
+        : 'You are strictly a verbatim adult male voice reader with a deep, firm, mature baritone male voice. Speak ONLY the exact text inside quotes clearly and warmly like a real adult man, word-for-word with no extra words.';
 
   const userPrompt =
     lang === 'bn'
@@ -705,7 +709,7 @@ async function synthesizeSpeechAudio(
   if (!normalizedText) return null;
 
   const resolvedGender: 'male' = 'male';
-  const cacheKey = `v3-live:${lang}:${callStyle}:${resolvedGender}:${assistantId}:${normalizedText}`;
+  const cacheKey = `v4-male:${lang}:${callStyle}:${resolvedGender}:${assistantId}:${normalizedText}`;
   const cached = ttsAudioCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
     return {
@@ -760,8 +764,8 @@ async function synthesizeSpeechAudio(
           lang === 'bn'
             ? 'Clear, natural Bangladeshi male voice speaking standard Bengali calmly and distinctly.'
             : callStyle === 'phone'
-              ? 'Warm, confident male executive assistant speaking clear English on a phone call.'
-              : 'Warm, polite male executive assistant speaking clear English.';
+              ? 'Deep, confident, mature adult male baritone executive assistant speaking clear English on a phone call.'
+              : 'Deep, warm, mature adult male baritone executive assistant speaking clear English.';
 
         const fastTtsCandidates: string[] = (
           lang === 'bn'
@@ -1228,7 +1232,7 @@ async function startServer() {
     }
 
     // Fast cache hit: stream existing PCM body (strip 44-byte WAV header)
-    const cacheKey = `v3-live:${lang}:${callStyle}:${resolvedGender}:${assistantId}:${normalizedText}`;
+    const cacheKey = `v4-male:${lang}:${callStyle}:${resolvedGender}:${assistantId}:${normalizedText}`;
     const cached = ttsAudioCache.get(cacheKey);
     if (cached && cached.expiresAt > Date.now() && cached.mimeType === 'audio/wav' && cached.buffer.length > 44) {
       res.setHeader('Content-Type', 'application/octet-stream');
@@ -1260,8 +1264,8 @@ async function startServer() {
           ? 'আপনি কেবল একজন স্পষ্টভাষী বাংলাদেশি পুরুষ ভয়েস রিডার, যিনি ফোনে কথা বলছেন। ব্যবহারকারীর দেওয়া বাংলা বাক্যটি কোনো প্রশ্ন হিসেবে উত্তর দেবেন না—হুবহু প্রতিটি শব্দ, স্বরবর্ণ, ব্যঞ্জনবর্ণ ও যুক্তাক্ষর স্পষ্টভাবে, শুদ্ধ প্রমিত বাংলায় এবং স্বাভাবিক ধীর-স্থির গতিতে পড়বেন। কোনো ইংরেজি অ্যাকসেন্ট, বাড়তি সম্ভাষণ বা অতিরিক্ত কথা বলবেন না।'
           : 'আপনি কেবল একজন স্পষ্টভাষী বাংলাদেশি পুরুষ ভয়েস রিডার। ব্যবহারকারীর দেওয়া বাংলা বাক্যটি কোনো উত্তর না দিয়ে হুবহু, প্রতিটি শব্দ স্পষ্ট ও শুদ্ধ প্রমিত বাংলায়, উষ্ণ স্বাভাবিক পুরুষ কণ্ঠে পড়বেন। কোনো অতিরিক্ত কথা বলবেন না।'
         : callStyle === 'phone'
-          ? 'You are strictly a verbatim male voice reader on a phone call. Read ONLY the exact text inside quotes word-for-word clearly with crisp, warm, unhurried male human cadence. Do not reply to it or add any extra words.'
-          : 'You are strictly a verbatim male voice reader. Speak ONLY the exact text inside quotes clearly and warmly like a real male human voice, word-for-word with no extra words.';
+          ? 'You are strictly a verbatim adult male voice reader on a phone call with a deep, firm, mature baritone male voice. Read ONLY the exact text inside quotes word-for-word clearly with warm, grounded masculine cadence. Never sound bright, youthful, or feminine. Do not reply to it or add any extra words.'
+          : 'You are strictly a verbatim adult male voice reader with a deep, firm, mature baritone male voice. Speak ONLY the exact text inside quotes clearly and warmly like a real adult man, word-for-word with no extra words.';
 
     const userPrompt =
       lang === 'bn'
@@ -1567,7 +1571,7 @@ async function startServer() {
     const greeting =
       lang === 'bn'
         ? `আসসালামু আলাইকুম${callerName ? ` ${callerName}` : ''}! অ্যাপস-এর চব্বিশ ঘণ্টার নাম্বার ${fromParam} থেকে মোহাম্মদ ইব্রাহিমের অ্যাসিস্ট্যান্ট ${primaryBn} বলছি।${topic ? ` আপনার "${topic}" বিষয়ে কথা বলতে` : ''} সরাসরি বাংলা বা ইংরেজিতে বলুন—অথবা সার্ভিসের জন্য ১, সিভির জন্য ২, অর্ডার সাপোর্টের জন্য ৩ এবং হোয়াটসঅ্যাপ নাম্বারের জন্য ০ চাপুন।`
-        : `Hello${callerName ? ` ${callerName}` : ''}! This is ${primaryEn} calling from our app's 24/7 number ${fromParam} for Mohammad Ibrahim's Customer Care desk.${topic ? ` Calling regarding ${topic}.` : ''} Speak naturally in English or Bangla, or press 1 for services, 2 for CV info, 3 for e-commerce support, or 0 for direct contact.`;
+        : `Assalamu Alaikum${callerName ? ` ${callerName}` : ''}! This is ${primaryEn} calling from our app's 24/7 number ${fromParam} for Mohammad Ibrahim's Customer Care desk.${topic ? ` Calling regarding ${topic}.` : ''} Speak naturally in English or Bangla, or press 1 for services, 2 for CV info, 3 for e-commerce support, or 0 for direct contact.`;
 
     const promptFollowUp =
       lang === 'bn'

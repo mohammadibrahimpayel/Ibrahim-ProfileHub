@@ -14,6 +14,7 @@ import {
   validateReviewForm,
   type ReviewFormValues,
 } from '../utils/portfolioLogic';
+import { HorizontalSlider } from './HorizontalSlider';
 
 interface TestimonialsSectionProps {
   lang: Language;
@@ -377,21 +378,32 @@ export function TestimonialsSection({
           )}
         </AnimatePresence>
 
-        {/* Reviews Responsive Editorial Grid (Clean 1-col mobile, 2-col tablet & desktop) */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
+        {/* Single-Line Animated Reviews Slider */}
+        <HorizontalSlider
+          lang={lang}
+          count={reviews.length}
+          resetKey={reviews.length}
+          testIdPrefix="reviews-slider"
+          ariaLabel={
+            lang === 'bn'
+              ? 'ক্লায়েন্ট ও পার্টনার রিভিউ স্লাইডার'
+              : 'Client and partner reviews slider'
+          }
+        >
           {reviews.map((review, idx) => (
             <motion.article
               key={review.id}
-              initial={{ opacity: 0.94, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              whileHover={{ y: -2 }}
-              viewport={{ once: true, amount: 'some' }}
+              data-slider-card=""
+              initial={{ opacity: 0.88, x: 48 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              whileHover={{ y: -3 }}
+              viewport={{ once: true, amount: 0.15 }}
               transition={{
-                duration: 0.35,
-                delay: (idx % 4) * 0.05,
+                duration: 0.42,
+                delay: Math.min(idx * 0.06, 0.32),
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#DFD8CA] bg-[#FFFFFF] p-5 transition-all duration-200 hover:border-[#9E7322]/55 hover:shadow-[0_18px_40px_-24px_rgba(17,19,24,0.16)] sm:p-7 dark:border-[#242A36] dark:bg-[#0E1117] dark:hover:border-[#D4AF37]/45"
+              className="group relative flex w-[84vw] max-w-[340px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-[#DFD8CA] bg-[#FFFFFF] p-5 transition-all duration-200 hover:border-[#9E7322]/55 hover:shadow-[0_18px_40px_-24px_rgba(17,19,24,0.16)] sm:w-[375px] sm:p-6 lg:w-[410px] dark:border-[#242A36] dark:bg-[#0E1117] dark:hover:border-[#D4AF37]/45"
             >
               <div>
                 <div className="mb-3.5 flex items-center justify-between gap-3 sm:mb-4">
@@ -454,7 +466,7 @@ export function TestimonialsSection({
               </div>
             </motion.article>
           ))}
-        </div>
+        </HorizontalSlider>
       </div>
     </section>
   );

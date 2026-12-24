@@ -37,6 +37,7 @@ import {
   buildSmsUrl,
   buildWhatsAppUrl,
   copyTextToClipboard,
+  downloadMeetingReceiptHtml,
   downloadMeetingReceiptPdf,
   downloadMeetingReceiptPng,
   getContactEmails,
@@ -97,6 +98,7 @@ export function MeetingScheduler({
   const [whatsappDispatchedOnServer, setWhatsappDispatchedOnServer] = useState(false);
   const [smsDispatchedOnServer, setSmsDispatchedOnServer] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
 
   const receiptCardRef = useRef<HTMLDivElement | null>(null);
   const activePdfUrlRef = useRef<string | null>(null);
@@ -123,12 +125,19 @@ export function MeetingScheduler({
     };
   }, []);
 
-  const topicOptions = [
+  const baseTopicOptions = [
     lang === 'bn'
       ? 'সাক্ষাৎকার, Zoom ও অফিস অপারেশন'
       : 'Interview, Zoom & Office Operations',
+    lang === 'bn'
+      ? 'ক্যারিয়ার সুযোগ ও প্রফেশনাল রেফারেল (সরকারি/বেসরকারি)'
+      : 'Career Opportunity & Professional Referral (Govt / Private)',
     ...data.services.map((s) => s.title[lang]),
   ];
+  const topicOptions =
+    form.topic && !baseTopicOptions.includes(form.topic)
+      ? [form.topic, ...baseTopicOptions]
+      : baseTopicOptions;
 
   const timeSlots = [
     '10:00 AM BST',
@@ -158,6 +167,11 @@ export function MeetingScheduler({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [memoModalOpen]);
 
+  const flashDownloadNotice = (msg: string) => {
+    setDownloadNotice(msg);
+    window.setTimeout(() => setDownloadNotice((curr) => (curr === msg ? null : curr)), 4000);
+  };
+
   const handleDownloadIcs = () => {
     try {
       const icsContent = buildMeetingCalendarIcs(
@@ -167,16 +181,22 @@ export function MeetingScheduler({
       );
       const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Meeting_${form.meetingMode === 'offline' ? 'InPerson' : 'Zoom'}_${confirmedReceipt?.receiptId || 'Md_Ibrahim'}.ics`;
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      const filename = `Meeting_${form.meetingMode === 'offline' ? 'InPerson' : 'Zoom'}_${confirmedReceipt?.receiptId || 'Md_Ibrahim'}.ics`;
+      const ok = triggerBlobUrlDownload(url, filename);
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      if (ok) {
+        flashDownloadNotice(
+          lang === 'bn'
+            ? `ক্যালেন্ডার ফাইল (${filename}) ডাউনলোড হয়েছে।`
+            : `Calendar file (${filename}) downloaded.`
+        );
+      }
     } catch {
-      // Ignore blob download failures in restricted environments
+      flashDownloadNotice(
+        lang === 'bn'
+          ? 'ক্যালেন্ডার ফাইল ডাউনলোড করা যায়নি—অনুগ্রহ করে পুনরায় চেষ্টা করুন।'
+          : 'Could not download calendar file—please try again.'
+      );
     }
   };
 
@@ -185,6 +205,11 @@ export function MeetingScheduler({
     if (pdfAssets) {
       triggerBlobUrlDownload(pdfAssets.pdfUrl, pdfAssets.filename);
       setPdfDownloaded(true);
+      flashDownloadNotice(
+        lang === 'bn'
+          ? `মেমো রিসিপ্ট PDF (${pdfAssets.filename}) ডাউনলোড হয়েছে।`
+          : `Memo Receipt PDF (${pdfAssets.filename}) downloaded.`
+      );
       return;
     }
     setPdfGenerating(true);
@@ -197,6 +222,46 @@ export function MeetingScheduler({
       activePdfUrlRef.current = created.pdfUrl;
       setPdfAssets(created);
       setPdfDownloaded(true);
+      flashDownloadNotice(
+        lang === 'bn'
+          ? `মেমো রিসিপ্ট PDF (${created.filename}) ডাউনলোড হয়েছে।`
+          : `Memo Receipt PDF (${created.filename}) downloaded.`
+      );
+    } else {
+      const htmlOk = downloadMeetingReceiptHtml(confirmedReceipt, lang);
+      setPdfDownloaded(htmlOk);
+      flashDownloadNotice(
+        htmlOk
+          ? lang === 'bn'
+            ? 'অফিশিয়াল প্রিন্টেবল মেমো HTML ডাউনলোড হয়েছে—খুলে প্রিন্ট বা PDF সেভ করুন।'
+            : 'Printable Official Memo HTML downloaded—open to print or Save as PDF.'
+          : lang === 'bn'
+            ? 'ডাউনলোড ব্লক হলে ব্রাউজারের প্রিন্ট অপশন ব্যবহার করুন।'
+            : 'If blocked by your browser, use Print / Save as PDF.'
+      );
+    }
+  };
+
+  const handleDownloadMemoPng = async () => {
+    if (!confirmedReceipt) return;
+    const ok = await downloadMeetingReceiptPng(confirmedReceipt, lang);
+    if (ok) {
+      flashDownloadNotice(
+        lang === 'bn'
+          ? 'মেমো রিসিপ্ট PNG ইমেজ ডাউনলোড হয়েছে।'
+          : 'Memo Receipt PNG image downloaded.'
+      );
+    } else {
+      const htmlOk = downloadMeetingReceiptHtml(confirmedReceipt, lang);
+      flashDownloadNotice(
+        htmlOk
+          ? lang === 'bn'
+            ? 'ইমেজের বদলে প্রিন্টেবল মেমো HTML সেভ হয়েছে।'
+            : 'Saved printable Memo HTML fallback.'
+          : lang === 'bn'
+            ? 'রিসিপ্ট সেভ করতে পুনরায় চেষ্টা করুন।'
+            : 'Please try downloading again.'
+      );
     }
   };
 
@@ -1149,6 +1214,14 @@ export function MeetingScheduler({
                         ? 'সরাসরি মেসেজ পাঠান (WhatsApp / Email / Direct Number SMS) বা মেমো PDF সংরক্ষণ করুন:'
                         : 'Dispatch Directly via WhatsApp / Email / Direct SMS or Save Memo PDF:'}
                     </p>
+                    {downloadNotice && (
+                      <p
+                        role="status"
+                        className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-medium text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-200"
+                      >
+                        {downloadNotice}
+                      </p>
+                    )}
                     <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
                       <a
                         href={whatsappDispatchUrl}
@@ -1179,7 +1252,7 @@ export function MeetingScheduler({
                       </a>
                       <button
                         type="button"
-                        onClick={() => void downloadMeetingReceiptPng(confirmedReceipt, lang)}
+                        onClick={() => void handleDownloadMemoPng()}
                         className="inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#DFD8CA] bg-white px-3 py-2 text-xs font-medium text-[#3B3F4A] transition-colors hover:border-[#9E7322] sm:min-h-[40px] dark:border-[#242A36] dark:bg-[#090B10] dark:text-[#DFD8CA]"
                       >
                         <Download className="h-3.5 w-3.5 shrink-0 text-[#9E7322] dark:text-[#E5C158]" aria-hidden="true" />

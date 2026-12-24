@@ -43,13 +43,15 @@ export function VisitingCardSection({ lang, data }: VisitingCardSectionProps) {
 
   const handleSaveVCard = () => {
     const ok = downloadVCardFile(data, lang);
-    if (ok) {
-      showCardNotice(
-        lang === 'bn'
+    showCardNotice(
+      ok
+        ? lang === 'bn'
           ? 'ডিজিটাল ভিজিটিং কার্ড (.vcf) ডাউনলোড হয়েছে—ফোনে কন্টাক্ট সেভ করুন।'
           : 'Digital Visiting Card (.vcf) downloaded—open to save contact.'
-      );
-    }
+        : lang === 'bn'
+          ? 'ডাউনলোড ব্লক হয়েছে—ব্রাউজার অনুমতি পরীক্ষা করে পুনরায় চেষ্টা করুন।'
+          : 'Download blocked—please check browser permissions and try again.'
+    );
   };
 
   const handleDownloadCardPdf = async () => {
@@ -57,13 +59,15 @@ export function VisitingCardSection({ lang, data }: VisitingCardSectionProps) {
     setCardBusy('pdf');
     const ok = await downloadVisitingCardPdf(data, lang);
     setCardBusy(null);
-    if (ok) {
-      showCardNotice(
-        lang === 'bn'
+    showCardNotice(
+      ok
+        ? lang === 'bn'
           ? 'ভিজিটিং কার্ড PDF (Md_Ibrahim_Visiting_Card.pdf) ডাউনলোড হয়েছে।'
           : 'Visiting Card PDF (Md_Ibrahim_Visiting_Card.pdf) downloaded.'
-      );
-    }
+        : lang === 'bn'
+          ? 'PDF তৈরি করা যায়নি—PNG বা .VCF ফরম্যাট চেষ্টা করুন।'
+          : 'Could not generate PDF—please try PNG or .VCF format.'
+    );
   };
 
   const handleDownloadCardPng = async () => {
@@ -71,13 +75,15 @@ export function VisitingCardSection({ lang, data }: VisitingCardSectionProps) {
     setCardBusy('png');
     const ok = await downloadVisitingCardPng(data, lang);
     setCardBusy(null);
-    if (ok) {
-      showCardNotice(
-        lang === 'bn'
+    showCardNotice(
+      ok
+        ? lang === 'bn'
           ? 'ভিজিটিং কার্ড ইমেজ (PNG) সেভ হয়েছে।'
           : 'Visiting Card image (PNG) saved.'
-      );
-    }
+        : lang === 'bn'
+          ? 'ইমেজ সেভ করা যায়নি—PDF বা .VCF ফরম্যাট চেষ্টা করুন।'
+          : 'Could not save PNG image—please try PDF or .VCF format.'
+    );
   };
 
   const handleCopyProfileUrl = async () => {

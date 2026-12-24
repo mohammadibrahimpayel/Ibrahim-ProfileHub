@@ -8,20 +8,71 @@
     <script>
       (function () {
         var host = (window.location.hostname || '').toLowerCase();
-        if (!host.endsWith('.github.io')) return;
         var p = window.location.pathname || '/';
         var segs = p.split('/').filter(Boolean);
-        if (segs.length === 1 && !p.endsWith('/') && !/\.[a-z0-9]+$/i.test(p)) {
-          window.location.replace(
-            p + '/' + (window.location.search || '') + (window.location.hash || '')
-          );
-          return;
+        if (host.endsWith('.github.io')) {
+          if (segs.length === 1 && !p.endsWith('/') && !/\.[a-z0-9]+$/i.test(p)) {
+            window.location.replace(
+              p + '/' + (window.location.search || '') + (window.location.hash || '')
+            );
+            return;
+          }
+          if (segs.length >= 2 && segs[1] === 'docs' && !p.endsWith('/') && !/\.[a-z0-9]+$/i.test(p)) {
+            window.location.replace(
+              p + '/' + (window.location.search || '') + (window.location.hash || '')
+            );
+            return;
+          }
         }
-        if (segs.length >= 2 && segs[1] === 'docs' && !p.endsWith('/') && !/\.[a-z0-9]+$/i.test(p)) {
-          window.location.replace(
-            p + '/' + (window.location.search || '') + (window.location.hash || '')
-          );
+        window.__ibrahimBootState = { failed: false };
+        function renderBootFallback(customHref, customLabel) {
+          var root = document.getElementById('root');
+          if (!root || root.innerHTML.trim()) return;
+          var href = customHref || window.location.href;
+          var label = customLabel || 'Reload Portfolio';
+          root.innerHTML =
+            '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#07090d;color:#f6f3ec;font-family:system-ui,-apple-system,sans-serif;text-align:center;">' +
+            '<div style="max-width:440px;border:1px solid rgba(212,175,55,0.38);border-radius:18px;background:#0e1117;padding:28px 24px;box-shadow:0 20px 50px rgba(0,0,0,0.45);">' +
+            '<h1 style="margin:0 0 8px;color:#f3d88b;font-size:21px;">Ibrahim ProfileHub</h1>' +
+            '<p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#c8c3b8;">পোর্টফোলিও লোড হতে একটু সময় নিচ্ছে বা ক্যাশ আপডেট প্রয়োজন। নিচের বাটনে ক্লিক করে পুনরায় খুলুন।<br/><span style="font-size:12px;color:#9a958a;">Tap below to open the latest published version.</span></p>' +
+            '<a href="' + href + '" style="display:inline-block;padding:11px 22px;border-radius:10px;background:linear-gradient(90deg,#d4af37,#b8862d);color:#07090d;text-decoration:none;font-weight:700;font-size:14px;">' + label + '</a>' +
+            '</div></div>';
         }
+        window.__renderIbrahimBootFallback = renderBootFallback;
+        window.addEventListener(
+          'error',
+          function (ev) {
+            var root = document.getElementById('root');
+            if (root && root.innerHTML.trim()) return;
+            var target = ev && ev.target;
+            var isScriptErr = target && target.tagName === 'SCRIPT';
+            if (isScriptErr || (ev && ev.message)) {
+              window.__ibrahimBootState.failed = true;
+              if (host.endsWith('.github.io')) {
+                try {
+                  var key = 'ip_asset_reload_ts';
+                  var lastTs = Number(sessionStorage.getItem(key) || '0');
+                  if (!lastTs || Date.now() - lastTs > 10000) {
+                    sessionStorage.setItem(key, String(Date.now()));
+                    var sep = window.location.search ? '&' : '?';
+                    window.location.replace(
+                      window.location.pathname + window.location.search + sep + 'v=' + Date.now() + (window.location.hash || '')
+                    );
+                    return;
+                  }
+                } catch (e) {}
+              }
+              renderBootFallback();
+            }
+          },
+          true
+        );
+        window.setTimeout(function () {
+          var root = document.getElementById('root');
+          if (root && !root.innerHTML.trim()) {
+            renderBootFallback();
+          }
+        }, 7000);
       })();
     </script>
     <meta name="description" content="Ibrahim ProfileHub — Md. Ibrahim's Official CV, Digital Visiting Card, Portfolio, RNI Graphics, 24/7 Scheduling & Ibrahim's Instant Desk Support." />
@@ -35,8 +86,8 @@
       href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./assets/index-CFj8U5tW.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BbLexRAa.css">
+    <script type="module" crossorigin src="./assets/index-BcO3vXi4.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B65rx2z3.css">
   </head>
   <body class="bg-[#F6F4EF] text-[#111318] antialiased dark:bg-[#07090D] dark:text-[#F4F1EA]">
     <noscript>
@@ -57,8 +108,9 @@
         var repoRoot = segs.length > 0 ? '/' + segs[0] + '/' : '/';
         var target = repoRoot + 'docs/' + (window.location.search || '') + (window.location.hash || '');
         try {
-          if (!sessionStorage.getItem('ip_docs_redir')) {
-            sessionStorage.setItem('ip_docs_redir', '1');
+          var lastTs = Number(sessionStorage.getItem('ip_docs_redir_ts') || '0');
+          if (!lastTs || Date.now() - lastTs > 5000) {
+            sessionStorage.setItem('ip_docs_redir_ts', String(Date.now()));
             window.location.replace(target);
             return;
           }
@@ -66,15 +118,8 @@
           window.location.replace(target);
           return;
         }
-        var root = document.getElementById('root');
-        if (root && !root.innerHTML.trim()) {
-          root.innerHTML =
-            '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#07090d;color:#f6f3ec;font-family:sans-serif;text-align:center;">' +
-            '<div style="max-width:440px;border:1px solid rgba(212,175,55,0.35);border-radius:18px;background:#0e1117;padding:28px 24px;">' +
-            '<h1 style="margin:0 0 8px;color:#f3d88b;font-size:20px;">Ibrahim ProfileHub</h1>' +
-            '<p style="margin:0 0 18px;font-size:14px;color:#c8c3b8;">পোর্টফোলিও ওপেন করতে নিচের বাটনে ক্লিক করুন।</p>' +
-            '<a href="' + target + '" style="display:inline-block;padding:11px 20px;border-radius:10px;background:linear-gradient(90deg,#d4af37,#b8862d);color:#07090d;text-decoration:none;font-weight:700;">Open Portfolio</a>' +
-            '</div></div>';
+        if (typeof window.__renderIbrahimBootFallback === 'function') {
+          window.__renderIbrahimBootFallback(target, 'Open Portfolio');
         }
       })();
     </script>

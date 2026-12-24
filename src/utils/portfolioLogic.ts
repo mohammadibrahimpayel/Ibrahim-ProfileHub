@@ -130,6 +130,113 @@ export interface ChatAssistantPersona {
 
 export const LIVE_CHAT_BRAND_NAME = "Ibrahim's Instant Desk";
 
+export interface BrowserVoiceCandidate {
+  name: string;
+  lang: string;
+  localService?: boolean;
+}
+
+export interface BrowserVoiceSelection<T extends BrowserVoiceCandidate = BrowserVoiceCandidate> {
+  voice: T | null;
+  lang: string;
+  isExplicitMale: boolean;
+  rate: number;
+  pitch: number;
+}
+
+const KNOWN_FEMALE_BROWSER_VOICE_RE =
+  /\bfemale\b|\bwoman\b|\bgirl\b|zira|samantha|victoria|karen|tessa|moira|fiona|veena|lekha|tanisha|priya|aditi|heera|kalpana|swara|nisha|alice|kate|serena|amelia|emma|sarah|sophia|aria|jenny|ava|allison|susan|sally|catherine|martha|hazel|libby|sonia|natasha|emily|clara|\bana\b|michelle|neerja|molly|leah|maisie|luna|ashley|cora|elizabeth|monica|amber|jane|nancy|kathy|eloise|shelley|sandy|\bflo\b|grandma|nicky|\bzoe\b|grace|claire|olivia|isabella|charlotte|chloe|audrey|ellen|maria|lisa|laura|julia|hannah|lucy|rachel|rebecca|nicole|paula|wendy|stephanie|melissa|megan|helen|anna|sabina|joana|kyoko|zuzana|milena|hortense|elsa|denise|elin|freya|heidi|ingrid|klara|lena|lina|louise|madison|marie|\bmia\b|mila|rose|ruby|stacy|tammy|tina|tracy|vanessa|yuki|\beva\b|\bmaya\b|nora|kendra|kimberly|joanna|salli|\bivy\b|\bruth\b|danielle|\bamy\b|nabanita|ananya|google us english|google uk english female|google বাংলা|google hindi|bengali india female|x-sfg|x-tpc|x-tpf|x-iob|x-iog|x-fis|x-gba|x-gbc|x-gbg|x-enc|x-ene|x-ahp|x-cfc|x-ena|x-cfd|x-afh|x-aua|x-auc|x-aue|x-auf/i;
+
+const KNOWN_MALE_BROWSER_VOICE_RE =
+  /\bmale\b|\bman\b|\bboy\b|pradeep|bashkar|prabhat|madhur|mohan|hemant|ravi|david|mark|daniel|alex|arthur|\bguy\b|rishi|george|james|paul|fred|aaron|thomas|oliver|ryan|matthew|andrew|christopher|eric|roger|steffan|brian|william|gordon|liam|reed|rocko|albert|eddy|grandpa|ralph|bruce|evan|nathan|\btom\b|\blee\b|malcolm|martin|\bsam\b|\bben\b|john|michael|robert|richard|charles|joseph|kevin|jason|justin|adam|noah|lucas|henry|jack|owen|connor|dylan|ethan|logan|caleb|luke|davis|tony|brandon|jacob|russell|joey|stephen|gregory|mitchell|google uk english male|x-iom|x-tpd|x-iol|x-rjs|x-gbb|x-gbd|x-end|x-aub|x-aud|x-sfb|x-dfb|x-csm/i;
+
+const GENERIC_DEFAULT_FEMALE_EN_RE =
+  /^(english\s*\(?united states\)?|english\s*\(?us\)?|english\s*united\s*states|english\s*united\s*kingdom|english\s*\(?uk\)?)$/i;
+
+export function selectPreferredBrowserVoice<T extends BrowserVoiceCandidate>(
+  voices: T[],
+  targetLang: Language
+): BrowserVoiceSelection<T> {
+  const langPrefix = targetLang === 'bn' ? 'bn' : 'en';
+  const matching = voices.filter((v) => {
+    const vl = (v.lang || '').toLowerCase().replace('_', '-');
+    if (vl.startsWith(langPrefix)) return true;
+    if (targetLang === 'bn' && /bangla|bengali|বাংলা/i.test(v.name || '')) {
+      return true;
+    }
+    return false;
+  });
+
+  const isMale = (v: T) =>
+    KNOWN_MALE_BROWSER_VOICE_RE.test(v.name || '') &&
+    !KNOWN_FEMALE_BROWSER_VOICE_RE.test(v.name || '');
+
+  const isNonFemale = (v: T) =>
+    !KNOWN_FEMALE_BROWSER_VOICE_RE.test(v.name || '') &&
+    !GENERIC_DEFAULT_FEMALE_EN_RE.test((v.name || '').trim());
+
+  const localeScore = (v: T) => {
+    const vl = (v.lang || '').toLowerCase().replace('_', '-');
+    if (targetLang === 'bn') {
+      return vl === 'bn-bd' ? 3 : vl === 'bn-in' ? 2 : 1;
+    }
+    // Prefer neutral/clear male English locales (UK/IN/US) when multiple exist
+    if (vl === 'en-gb') return 4;
+    if (vl === 'en-in') return 3;
+    if (vl === 'en-us') return 2;
+    return 1;
+  };
+
+  const maleQualityScore = (v: T) => {
+    const name = (v.name || '').toLowerCase();
+    // Prioritize clear, widely reliable natural male voices across Chrome, Edge, Windows, macOS, Android
+    if (name.includes('google uk english male')) return 50;
+    if (name.includes('natural') && name.includes('online')) return 40;
+    if (v.localService === true) return 30;
+    return 10;
+  };
+
+  const explicitMales = matching
+    .filter(isMale)
+    .sort((a, b) => {
+      const localeDiff = localeScore(b) - localeScore(a);
+      if (localeDiff !== 0) return localeDiff;
+      return maleQualityScore(b) - maleQualityScore(a);
+    });
+  const nonFemales = matching
+    .filter(isNonFemale)
+    .sort((a, b) => {
+      // Local voices respect pitch shift much more reliably than remote cloud voices
+      const localDiff = Number(Boolean(b.localService)) - Number(Boolean(a.localService));
+      if (localDiff !== 0) return localDiff;
+      return localeScore(b) - localeScore(a);
+    });
+  const remaining = [...matching].sort((a, b) => {
+    // When only female/generic English voices exist, prefer localService so pitch lowering actually takes effect
+    const localDiff = Number(Boolean(b.localService)) - Number(Boolean(a.localService));
+    if (localDiff !== 0) return localDiff;
+    return localeScore(b) - localeScore(a);
+  });
+
+  const preferred = explicitMales[0] ?? nonFemales[0] ?? remaining[0] ?? null;
+  const matchedExplicitMale = Boolean(preferred && isMale(preferred));
+
+  return {
+    voice: preferred,
+    lang: preferred?.lang || (targetLang === 'bn' ? 'bn-BD' : 'en-GB'),
+    isExplicitMale: matchedExplicitMale,
+    rate:
+      targetLang === 'bn'
+        ? matchedExplicitMale
+          ? 0.94
+          : 0.92
+        : matchedExplicitMale
+          ? 0.98
+          : 0.93,
+    pitch: matchedExplicitMale ? 0.92 : targetLang === 'bn' ? 0.72 : 0.62,
+  };
+}
+
 export const CHAT_ASSISTANT_PERSONAS: ChatAssistantPersona[] = [
   {
     id: 'primary',
@@ -301,8 +408,8 @@ export function buildVoiceCallGreeting(
   const safeName =
     assistantName.trim() || CHAT_ASSISTANT_PERSONAS[0].name[lang];
   return lang === 'bn'
-    ? `হ্যালো? আসসালামু আলাইকুম! আমি ${safeName} বলছি, মোহাম্মদ ইব্রাহিমের অ্যাসিস্ট্যান্ট। ২৪/৭ যেকোনো প্রয়োজনেই সরাসরি কথা বলতে পারেন—বলুন, আজ আপনাকে কীভাবে সাহায্য করতে পারি?`
-    : `Hello? Hi there, this is ${safeName}, Assistant to Mohammad Ibrahim. We're here 24/7 whenever you need us—go ahead, how can I help you today?`;
+    ? `আসসালামু আলাইকুম! আমি ${safeName} বলছি, মোহাম্মদ ইব্রাহিমের অ্যাসিস্ট্যান্ট। ২৪/৭ যেকোনো প্রয়োজনেই সরাসরি কথা বলতে পারেন—বলুন, আজ আপনাকে কীভাবে সাহায্য করতে পারি?`
+    : `Assalamu Alaikum! This is ${safeName}, Assistant to Mohammad Ibrahim. We're here 24/7 whenever you need us—go ahead, how can I help you today?`;
 }
 
 export function buildCallLanguageSwitchedMessage(
@@ -495,12 +602,12 @@ export function buildAiCallbackGreeting(
   if (lang === 'bn') {
     const callerIntro = safeCaller ? ` ${safeCaller}` : '';
     const topicPhrase = safeTopic ? ` (“${safeTopic}” নিয়ে)` : '';
-    return `হ্যালো? আসসালামু আলাইকুম${callerIntro}! আমি ${safeName} বলছি—মোহাম্মদ ইব্রাহিমের অ্যাসিস্ট্যান্ট। অ্যাপস-এর নাম্বার ${safeAppNumber} থেকে আপনার দেওয়া ${safePhone} নাম্বারে ২৪/৭ এআই কাস্টমার কেয়ার কল ব্যাক করলাম${topicPhrase}। বলুন, কীভাবে সাহায্য করতে পারি?`;
+    return `আসসালামু আলাইকুম${callerIntro}! আমি ${safeName} বলছি—মোহাম্মদ ইব্রাহিমের অ্যাসিস্ট্যান্ট। অ্যাপস-এর নাম্বার ${safeAppNumber} থেকে আপনার দেওয়া ${safePhone} নাম্বারে ২৪/৭ এআই কাস্টমার কেয়ার কল ব্যাক করলাম${topicPhrase}। বলুন, কীভাবে সাহায্য করতে পারি?`;
   }
 
   const callerIntroEn = safeCaller ? ` ${safeCaller}` : '';
   const topicPhraseEn = safeTopic ? ` about "${safeTopic}"` : '';
-  return `Hello${callerIntroEn}? Hi, this is ${safeName}, Assistant to Mohammad Ibrahim, calling your number ${safePhone} back from our app's 24/7 number ${safeAppNumber} with 24/7 AI Customer Care${topicPhraseEn}. Go ahead, how can I help you?`;
+  return `Assalamu Alaikum${callerIntroEn}! This is ${safeName}, Assistant to Mohammad Ibrahim, calling your number ${safePhone} back from our app's 24/7 number ${safeAppNumber} with 24/7 AI Customer Care${topicPhraseEn}. Go ahead, how can I help you?`;
 }
 
 export function mapTwilioDigitToQuery(
@@ -1054,7 +1161,7 @@ export function downloadMeetingReceiptHtml(
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
     return true;
   } catch {
     return false;
@@ -1153,14 +1260,23 @@ export function buildSinglePagePdfFromJpeg(
   return output;
 }
 
-function loadImageWithTimeout(src: string, timeoutMs = 1200): Promise<HTMLImageElement | null> {
+function loadImageWithTimeout(src: string, timeoutMs = 2400): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
-    if (typeof Image === 'undefined') {
+    if (typeof Image === 'undefined' || !src) {
       resolve(null);
       return;
     }
     const img = new Image();
-    img.crossOrigin = 'anonymous';
+    try {
+      if (/^https?:/i.test(src) && typeof window !== 'undefined') {
+        const parsed = new URL(src, window.location.href);
+        if (parsed.origin !== window.location.origin) {
+          img.crossOrigin = 'anonymous';
+        }
+      }
+    } catch {
+      // Leave default same-origin handling
+    }
     let settled = false;
     const done = (result: HTMLImageElement | null) => {
       if (settled) return;
@@ -1169,7 +1285,7 @@ function loadImageWithTimeout(src: string, timeoutMs = 1200): Promise<HTMLImageE
       resolve(result);
     };
     const timer = setTimeout(() => done(null), timeoutMs);
-    img.onload = () => done(img);
+    img.onload = () => done(img.naturalWidth > 0 ? img : null);
     img.onerror = () => done(null);
     img.src = src;
   });
@@ -1816,7 +1932,7 @@ export async function downloadMeetingReceiptPng(
     if (blob) {
       const blobUrl = URL.createObjectURL(blob);
       const ok = triggerBlobUrlDownload(blobUrl, filename);
-      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 6000);
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
       return ok;
     }
     const pngUrl = canvas.toDataURL('image/png');
@@ -1911,7 +2027,7 @@ export function downloadVCardFile(data: PortfolioData, lang: Language): boolean 
     const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const ok = triggerBlobUrlDownload(url, 'Md_Ibrahim_Visiting_Card.vcf');
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
     return ok;
   } catch {
     return false;
@@ -2144,7 +2260,7 @@ export async function downloadVisitingCardPdf(
     });
     const url = URL.createObjectURL(blob);
     const ok = triggerBlobUrlDownload(url, 'Md_Ibrahim_Visiting_Card.pdf');
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
     return ok;
   } catch {
     return false;
@@ -2164,7 +2280,7 @@ export async function downloadVisitingCardPng(
     if (blob) {
       const url = URL.createObjectURL(blob);
       const ok = triggerBlobUrlDownload(url, 'Md_Ibrahim_Visiting_Card.png');
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
       return ok;
     }
     const pngUrl = canvas.toDataURL('image/png');
@@ -2206,8 +2322,13 @@ export function detectConversationLanguage(
   }
 
   const lower = trimmed.toLowerCase();
+  // Pure Latin-script Salam respects the active UI language (BN stays BN, EN stays EN)
+  if (/^(assalamu\s*alaikum|as-?salamu\s*alaykum|salam|salaam|walaikum\s*assalam|wa\s*alaikum\s*assalam)[!,.?\s]*$/i.test(lower)) {
+    return fallbackLang;
+  }
+
   const banglishPattern =
-    /\b(kemon|acchen|achen|assalamu|salam|amar|amake|amader|apnar|apni|tumi|tomar|tomader|kothay|kothai|thikana|basha|basa|bari|gram|boyos|bochor|porashona|koto|kotodin|taka|lagbe|lagbo|chai|chao|parben|paren|parbe|korben|koren|koro|korbo|korbe|banate|banaben|banano|diben|daw|dao|ache|achen|thaken|thako|jogajog|chobi|dhonnobad|bhalo|valo|sundor|ki\s+kor\w*|ki\s+kaj|kaj\s+kor\w*|bolun|bolen|bolte|janaben|jante|dekhte|dekhao|dakhao|shomporke|somporke|kivabe|keno|kokhon|kobe|bhai|vaia|vai|ekta|ektu|hobe|hobey|naki|jonno|baba|abbu|ammu|rokto|sakhat|dekha|kotha)\b/i;
+    /\b(kemon|acchen|achen|amar|amake|amader|apnar|apni|tumi|tomar|tomader|kothay|kothai|thikana|basha|basa|bari|gram|boyos|bochor|porashona|koto|kotodin|taka|lagbe|lagbo|chai|chao|parben|paren|parbe|korben|koren|koro|korbo|korbe|banate|banaben|banano|diben|daw|dao|ache|achen|thaken|thako|jogajog|chobi|dhonnobad|bhalo|valo|sundor|ki\s+kor\w*|ki\s+kaj|kaj\s+kor\w*|bolun|bolen|bolte|janaben|jante|dekhte|dekhao|dakhao|shomporke|somporke|kivabe|keno|kokhon|kobe|bhai|vaia|vai|ekta|ektu|hobe|hobey|naki|jonno|baba|abbu|ammu|rokto|sakhat|dekha|kotha)\b/i;
   if (banglishPattern.test(lower)) {
     return 'bn';
   }
@@ -2268,6 +2389,7 @@ export function generateInstantSupportReply(
     /^(hi|hello|hey|salam|assalam|assalamu|good\s*(morning|afternoon|evening)|হ্যালো|হাই|সালাম|আসসালামু|ওহে)(?=$|\s|[!,.?।])/i.test(
       q.trim()
     );
+  const userSaidSalam = /salam|assalam|সালাম|আসসালামু/i.test(q);
   const isUrgent =
     /urgent|emergency|asap|right\s*now|immediately|জরুরি|জরুরী|অর্জেন্ট|এখনই|তাড়াতাড়ি/.test(
       q
@@ -2340,7 +2462,7 @@ export function generateInstantSupportReply(
       q
     ) && !/^(schedule\s*interview|ইন্টারভিউ\s*সিডিউল)$/i.test(q.trim());
   const isServices =
-    /service|design|graphic|website|web|ai|marketing|brand|rni|techjafra|banate|banaben|ki\s*kaj|kaj\s*kor|সার্ভিস|ডিজাইন|ওয়েবসাইট|মার্কেটিং|এজেন্সি|ক[িী]\s*(ক[িী]\s*)?কাজ|কাজ\s*করেন|পোস্টার|ব্যানার|লোগো|এডিটিং|এডিট|ফ্রিল্যান্সিং|ব্যবসা|সেবা/.test(
+    /service|design|graphic|website|web|\bai\b|marketing|brand|rni|techjafra|banate|banaben|ki\s*kaj|kaj\s*kor|সার্ভিস|ডিজাইন|ওয়েবসাইট|মার্কেটিং|এজেন্সি|ক[িী]\s*(ক[িী]\s*)?কাজ|কাজ\s*করেন|পোস্টার|ব্যানার|লোগো|এডিটিং|এডিট|ফ্রিল্যান্সিং|ব্যবসা|সেবা/.test(
       q
     );
   const isEcommerceSupport =
@@ -2400,8 +2522,12 @@ export function generateInstantSupportReply(
           isEducation ||
           isContact)
       ? replyLang === 'bn'
-        ? 'ওয়ালাইকুমুস সালাম! '
-        : 'Hello and welcome! '
+        ? userSaidSalam
+          ? 'ওয়ালাইকুমুস সালাম! '
+          : 'আসসালামু আলাইকুম! '
+        : userSaidSalam
+          ? 'Wa Alaikum Assalam! '
+          : 'Assalamu Alaikum! '
       : '';
 
   const hasSubstantiveTopic =
@@ -3130,8 +3256,8 @@ export function generateInstantSupportReply(
       directMatch: true,
       text:
         replyLang === 'bn'
-          ? `ওয়ালাইকুমুস সালাম! আমি **${resolvedAssistant}** বলছি। ডিজাইন, ভিডিও, ওয়েবসাইট প্রজেক্ট, সিভি দেখা কিংবা Zoom ও অফলাইন মিটিং—যেকোনো প্রশ্ন করতে পারেন, এখনই সাহায্য করছি।`
-          : `Hello and welcome! I am **${resolvedAssistant}**. Whether you're planning a design, video, or web project, need IT support, want to preview the CV, or book a Zoom/offline meeting, let me know how I can help.`,
+          ? `${userSaidSalam ? 'ওয়ালাইকুমুস সালাম!' : 'আসসালামু আলাইকুম!'} আমি **${resolvedAssistant}** বলছি। ডিজাইন, ভিডিও, ওয়েবসাইট প্রজেক্ট, সিভি দেখা কিংবা Zoom ও অফলাইন মিটিং—যেকোনো প্রশ্ন করতে পারেন, এখনই সাহায্য করছি।`
+          : `${userSaidSalam ? 'Wa Alaikum Assalam!' : 'Assalamu Alaikum!'} I am **${resolvedAssistant}**. Whether you're planning a design, video, or web project, need IT support, want to preview the CV, or book a Zoom/offline meeting, let me know how I can help.`,
       actions: [
         {
           label: replyLang === 'bn' ? 'সিভি দেখুন' : 'View Official CV',
@@ -3479,18 +3605,17 @@ export async function downloadCvPdf(
 
       const blob = new Blob([bytes], { type: 'application/pdf' });
       const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = objectUrl;
-      link.download = filename;
-      link.style.display = 'none';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
-      return true;
+      const ok = triggerBlobUrlDownload(objectUrl, filename);
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+      if (ok) return true;
     } catch {
       // Try next candidate URL
     }
+  }
+
+  // Fallback: direct browser anchor download for static hosts / WebViews that restrict fetch()
+  if (resolvedPreferred && typeof document !== 'undefined') {
+    return triggerBlobUrlDownload(resolvedPreferred, filename);
   }
 
   return false;
@@ -3744,7 +3869,7 @@ export function computeInitials(name: string): string {
   return `${first}${last}`.toUpperCase();
 }
 
-const CURRENT_GALLERY_VERSION = 4;
+const CURRENT_GALLERY_VERSION = 5;
 const REMOVED_LEGACY_GALLERY_IDS = new Set([
   'gal-workstation',
   'gal-portrait',
@@ -3817,10 +3942,23 @@ export function mergePortfolioDataWithDefaults(
       Array.isArray(raw.metrics) && raw.metrics.length > 0
         ? raw.metrics
         : DEFAULT_PORTFOLIO_DATA.metrics,
-    services:
-      Array.isArray(raw.services) && raw.services.length > 0
-        ? raw.services
-        : DEFAULT_PORTFOLIO_DATA.services,
+    services: (() => {
+      if (!Array.isArray(raw.services) || raw.services.length === 0) {
+        return DEFAULT_PORTFOLIO_DATA.services;
+      }
+      const hasApp = raw.services.some((s) => s.id === 'srv-app');
+      if (hasApp) return raw.services;
+      const appDefault = DEFAULT_PORTFOLIO_DATA.services.find((s) => s.id === 'srv-app');
+      if (!appDefault) return raw.services;
+      const webIdx = raw.services.findIndex((s) => s.id === 'srv-web');
+      const next = [...raw.services];
+      if (webIdx >= 0) {
+        next.splice(webIdx + 1, 0, appDefault);
+      } else {
+        next.push(appDefault);
+      }
+      return next.map((s, idx) => ({ ...s, index: `0${idx + 1}.` }));
+    })(),
     education:
       Array.isArray(raw.education) && raw.education.length > 0
         ? raw.education
@@ -3847,6 +3985,25 @@ export function mergePortfolioDataWithDefaults(
         ? raw.faqs
         : DEFAULT_PORTFOLIO_DATA.faqs,
     videoReel: raw.videoReel ?? DEFAULT_PORTFOLIO_DATA.videoReel,
+    teamMembers: (() => {
+      if (!Array.isArray(raw.teamMembers) || raw.teamMembers.length === 0) {
+        return DEFAULT_PORTFOLIO_DATA.teamMembers;
+      }
+      const hasLead = raw.teamMembers.some((m) => m.id === 'team-ibrahim');
+      const usesOldStudioPhoto = raw.teamMembers.some((m) =>
+        /team_(?:tanvir_video_editor|mehedi_moderator_v2|sajib_graphic_designer|fahim_web_it)_/.test(
+          m.photoUrl ?? ''
+        )
+      );
+      if (!hasLead || usesOldStudioPhoto) {
+        return DEFAULT_PORTFOLIO_DATA.teamMembers;
+      }
+      return raw.teamMembers;
+    })(),
+    learningSkills:
+      Array.isArray(raw.learningSkills) && raw.learningSkills.length > 0
+        ? raw.learningSkills
+        : DEFAULT_PORTFOLIO_DATA.learningSkills,
     assistantPersonas:
       Array.isArray(raw.assistantPersonas) && raw.assistantPersonas.length > 0
         ? DEFAULT_PORTFOLIO_DATA.assistantPersonas!.map((defItem, idx) => {
@@ -4051,7 +4208,7 @@ export function downloadPrintableCvHtml(
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
     return true;
   } catch {
     return false;

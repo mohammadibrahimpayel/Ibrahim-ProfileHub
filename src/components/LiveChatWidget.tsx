@@ -45,6 +45,7 @@ import {
   parseJsonResponseSafe,
   preparePhoneSpeechText,
   resolvePublicAssetUrl,
+  selectPreferredBrowserVoice,
   stripMarkdownForSpeech,
   type ChatActionLink,
   type ChatAssistantPersona,
@@ -102,10 +103,6 @@ function isLegacyFemaleAssistantName(name?: string): boolean {
   );
 }
 
-const FEMALE_BROWSER_VOICE_RE =
-  /\bfemale\b|\bwoman\b|zira|samantha|victoria|karen|tessa|moira|fiona|veena|lekha|tanisha|priya|aditi|heera|kalpana|swara|nisha|alice|kate|serena|amelia|emma|sarah|sophia|aria|jenny|ava|allison|susan|sally|catherine|martha|hazel|libby|sonia|natasha|google us english|google uk english female|google বাংলা|google hindi|bengali india female/i;
-const MALE_BROWSER_VOICE_RE =
-  /\bmale\b|\bman\b|pradeep|bashkar|prabhat|madhur|mohan|hemant|ravi|david|mark|daniel|alex|arthur|guy|rishi|george|james|paul|fred|aaron|thomas|oliver|ryan|matthew|andrew|christopher|eric|roger|steffan|brian|william|gordon|liam|reed|rocko|albert|eddy|grandpa|google uk english male/i;
 
 function enforceReplyLanguagePurity(
   reply: string,
@@ -145,7 +142,7 @@ function buildWelcomeMessage(
     text:
       lang === 'bn'
         ? `আসসালামু আলাইকুম! **Ibrahim's Instant Desk**-এ স্বাগতম। আমি **${assistantName}** (**ইব্রাহিমের প্রতিনিধি · টিম ইব্রাহিম**)। সিভি, দক্ষতা, ইন্টারভিউ সিডিউল কিংবা **২৪/৭ লাইভ ভয়েস কল**—যেকোনো প্রশ্ন করুন, এখনই সাহায্য করছি।`
-        : `Welcome to **Ibrahim's Instant Desk**! I am **${assistantName}** (**Ibrahim's Representative · Team Ibrahim**). Our team responds 24/7—ask about his CV, skills, job availability (On-Site in Chattogram & Online), or schedule an interview right away.`,
+        : `Assalamu Alaikum! Welcome to **Ibrahim's Instant Desk**. I am **${assistantName}** (**Ibrahim's Representative · Team Ibrahim**). Our team responds 24/7—ask about his CV, skills, job availability (On-Site in Chattogram & Online), or schedule an interview right away.`,
     actions: [
       {
         label: lang === 'bn' ? 'সিভি দেখুন' : 'View Official CV',
@@ -289,6 +286,7 @@ export function LiveChatWidget({
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
+  const cachedVoicesRef = useRef<SpeechSynthesisVoice[]>([]);
 
   useEffect(() => {
     callActiveRef.current = callActive;
@@ -332,6 +330,22 @@ export function LiveChatWidget({
     } catch {
       // Ignore storage errors
     }
+    if (typeof window === 'undefined' || !window.speechSynthesis) return;
+    const syncVoices = () => {
+      try {
+        const list = window.speechSynthesis.getVoices();
+        if (list.length > 0) {
+          cachedVoicesRef.current = list;
+        }
+      } catch {
+        // Ignore voice enumeration errors
+      }
+    };
+    syncVoices();
+    window.speechSynthesis.addEventListener?.('voiceschanged', syncVoices);
+    return () => {
+      window.speechSynthesis?.removeEventListener?.('voiceschanged', syncVoices);
+    };
   }, []);
 
   useEffect(() => {
@@ -878,52 +892,26 @@ export function LiveChatWidget({
         window.speechSynthesis.cancel();
         window.speechSynthesis.resume?.();
 
-        const langPrefix = targetLang === 'bn' ? 'bn' : 'en';
-        const matchingVoices = voices.filter((v) => {
-          const vl = (v.lang || '').toLowerCase().replace('_', '-');
-          if (vl.startsWith(langPrefix)) return true;
-          if (targetLang === 'bn' && /bangla|bengali|বাংলা/i.test(v.name || '')) {
-            return true;
-          }
-          return false;
-        });
+        const voicePick = selectPreferredBrowserVoice(voices, targetLang);
 
         // Only warn if voices loaded and truly zero Bengali voice exists; still attempt bn-BD utterance so mobile OS TTS engines can resolve it
-        if (targetLang === 'bn' && voices.length > 0 && matchingVoices.length === 0 && !allowOutsideCall) {
+        if (targetLang === 'bn' && voices.length > 0 && !voicePick.voice && !allowOutsideCall) {
           setCallMicHint(
             'ডিভাইসে বাংলা ভয়েস প্যাক না থাকলে সিস্টেম সেটিংস থেকে Bengali (Bangladesh) ডাউনলোড করুন।'
           );
         }
 
         const utterance = new SpeechSynthesisUtterance(spokenText);
-        utterance.lang =
-          targetLang === 'bn'
-            ? matchingVoices[0]?.lang || 'bn-BD'
-            : matchingVoices[0]?.lang || 'en-US';
+        // CRITICAL: Match utterance.lang to the selected voice's lang so browsers never ignore
+        // an en-GB / en-IN male voice (e.g. Google UK English Male) and fall back to female en-US.
+        utterance.lang = voicePick.lang;
 
-        const explicitMaleVoice = matchingVoices.find(
-          (v) =>
-            MALE_BROWSER_VOICE_RE.test(v.name) &&
-            !FEMALE_BROWSER_VOICE_RE.test(v.name)
-        );
-        const nonFemaleVoice = matchingVoices.find(
-          (v) => !FEMALE_BROWSER_VOICE_RE.test(v.name)
-        );
-        const preferredVoice =
-          explicitMaleVoice || nonFemaleVoice || matchingVoices[0];
-
-        if (preferredVoice) {
-          utterance.voice = preferredVoice;
+        if (voicePick.voice) {
+          utterance.voice = voicePick.voice;
         }
 
-        const isExplicitMale =
-          Boolean(preferredVoice) &&
-          MALE_BROWSER_VOICE_RE.test(preferredVoice!.name) &&
-          !FEMALE_BROWSER_VOICE_RE.test(preferredVoice!.name);
-        // Slightly lower pitch when OS lacks an explicit male Bengali voice so fallback never sounds female
-        utterance.rate =
-          targetLang === 'bn' ? (isExplicitMale ? 0.94 : 0.92) : isExplicitMale ? 1.0 : 0.98;
-        utterance.pitch = isExplicitMale ? 0.96 : targetLang === 'bn' ? 0.78 : 0.8;
+        utterance.rate = voicePick.rate;
+        utterance.pitch = voicePick.pitch;
 
         let resolved = false;
         const done = () => {
@@ -961,8 +949,10 @@ export function LiveChatWidget({
     };
 
     try {
-      const initialVoices = window.speechSynthesis.getVoices();
+      const liveVoices = window.speechSynthesis.getVoices();
+      const initialVoices = liveVoices.length > 0 ? liveVoices : cachedVoicesRef.current;
       if (initialVoices.length > 0) {
+        cachedVoicesRef.current = initialVoices;
         executeSpeak(initialVoices);
         return;
       }
@@ -972,11 +962,16 @@ export function LiveChatWidget({
         if (settled) return;
         settled = true;
         window.speechSynthesis.removeEventListener?.('voiceschanged', finishWait);
-        executeSpeak(window.speechSynthesis.getVoices());
+        const latest = window.speechSynthesis.getVoices();
+        const resolved = latest.length > 0 ? latest : cachedVoicesRef.current;
+        if (resolved.length > 0) {
+          cachedVoicesRef.current = resolved;
+        }
+        executeSpeak(resolved);
       };
 
       window.speechSynthesis.addEventListener?.('voiceschanged', finishWait);
-      window.setTimeout(finishWait, 1000);
+      window.setTimeout(finishWait, 1800);
     } catch {
       notifyDone();
     }
@@ -1475,7 +1470,7 @@ export function LiveChatWidget({
 
     // Direct verified topics respond immediately without delay.
     // Novel open questions hit Gemini /api/chat (gemini-3.1-flash-lite) cleanly.
-    if (!fallback.directMatch && geminiConfigured) {
+    if (!fallback.directMatch && geminiConfigured && !isStaticHostingRuntime()) {
       const controller = new AbortController();
       callAbortRef.current = controller;
       const timeoutId = window.setTimeout(() => controller.abort(), 2300);
@@ -1903,7 +1898,7 @@ export function LiveChatWidget({
       ]);
     };
 
-    if (geminiConfigured && !instantFallback.directMatch) {
+    if (geminiConfigured && !instantFallback.directMatch && !isStaticHostingRuntime()) {
       const controller = new AbortController();
       abortRef.current = controller;
       const streamingId = `d-${Date.now()}`;

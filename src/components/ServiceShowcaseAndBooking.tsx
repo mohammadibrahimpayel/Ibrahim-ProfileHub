@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import type { Language, PortfolioData } from '../data/portfolioData';
 import { ReceiptPreviewModal } from './ReceiptPreviewModal';
+import { HorizontalSlider } from './HorizontalSlider';
 import {
   copyTextToClipboard,
   resolvePublicAssetUrl,
@@ -710,8 +711,8 @@ export function ServiceShowcaseAndBooking({
             </h2>
             <p className="mt-2.5 text-xs leading-relaxed text-[#575A63] sm:text-sm dark:text-[#A4A8B4]">
               {lang === 'bn'
-                ? 'গ্রাফিক ডিজাইন, ভিডিও এডিটিং, ফেসবুক পেইজ সেটআপ বা ওয়েবসাইট—সব কাজ সরাসরি সম্পন্ন করা হয়। নিচে আমাদের কাজের বাস্তব নমুনা ও সার্ভিস প্যাকেজ দেখুন; কেবল কোনো সার্ভিস অর্ডার বা কাস্টম বুকিং সিলেক্ট করলেই অগ্রিম বুকিং অপশন চালু হবে।'
-                : 'Every graphic design, video edit, Facebook page setup & web build is handled directly with precision. Explore delivered work samples, ready packages or custom options below—advance booking opens only when you select a service.'}
+                ? 'অ্যাপ ডিজাইন ও ডেভেলপমেন্ট, ওয়েব ডিজাইন ও ডেভেলপমেন্ট, ভিডিও এডিটিং, গ্রাফিক ডিজাইন ও ফেসবুক পেজ সেটআপ—স্বল্প মূল্যে সেরা সার্ভিস প্রদান করি। নিচে আমাদের কাজের বাস্তব নমুনা ও সার্ভিস প্যাকেজ দেখুন; কোনো সার্ভিস সিলেক্ট করলেই অগ্রিম বুকিং অপশন চালু হবে।'
+                : 'Best quality services at affordable rates across app design & development, web design & development, video editing, graphic design, and Facebook page setup. Explore our delivered samples and packages below—advance booking opens only when you select a service.'}
             </p>
           </div>
 
@@ -797,19 +798,35 @@ export function ServiceShowcaseAndBooking({
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+          <HorizontalSlider
+            lang={lang}
+            count={filteredReferences.length}
+            resetKey={workCategory}
+            testIdPrefix="work-ref-slider"
+            ariaLabel={
+              lang === 'bn'
+                ? 'কাজের নমুনা ও রেফারেন্স স্লাইডার'
+                : 'Delivered work and client samples slider'
+            }
+            className="mt-5"
+          >
             {filteredReferences.map((item, idx) => {
               const hasFailed = Boolean(failedImages[item.id]);
               return (
                 <motion.article
                   key={item.id}
+                  data-slider-card=""
                   data-testid={`work-ref-card-${item.id}`}
-                  initial={{ opacity: 0.92, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 'some' }}
-                  transition={{ duration: 0.32, delay: idx * 0.04, ease: [0.16, 1, 0.3, 1] }}
-                  whileHover={{ y: -2 }}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-[#DFD8CA] bg-white shadow-[0_16px_44px_-24px_rgba(11,13,18,0.16)] transition-colors duration-200 hover:border-[#9E7322]/65 dark:border-[#242A36] dark:bg-[#0E1117] dark:hover:border-[#D4AF37]/60"
+                  initial={{ opacity: 0.88, x: 48 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{
+                    duration: 0.42,
+                    delay: Math.min(idx * 0.06, 0.3),
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  whileHover={{ y: -3 }}
+                  className="group flex w-[84vw] max-w-[340px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[#DFD8CA] bg-white shadow-[0_16px_44px_-24px_rgba(11,13,18,0.16)] transition-colors duration-200 hover:border-[#9E7322]/65 sm:w-[370px] lg:w-[410px] dark:border-[#242A36] dark:bg-[#0E1117] dark:hover:border-[#D4AF37]/60"
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0B0D12]">
                     {item.videoUrl ? (
@@ -903,7 +920,7 @@ export function ServiceShowcaseAndBooking({
                 </motion.article>
               );
             })}
-          </div>
+          </HorizontalSlider>
 
           {/* Partner Brands & Strategic Alliances Strip */}
           <div
@@ -930,14 +947,34 @@ export function ServiceShowcaseAndBooking({
               </span>
             </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
-              {PARTNER_COLLABORATIONS.map((collab) => {
+            <HorizontalSlider
+              lang={lang}
+              count={PARTNER_COLLABORATIONS.length}
+              testIdPrefix="partners-slider"
+              ariaLabel={
+                lang === 'bn'
+                  ? 'ক্লায়েন্ট ও স্ট্র্যাটেজিক পার্টনারশিপ স্লাইডার'
+                  : 'Featured companies and strategic partnerships slider'
+              }
+              className="mt-4"
+            >
+              {PARTNER_COLLABORATIONS.map((collab, collabIdx) => {
                 const isPlayingVideo = playingPartnerVideoId === collab.id && Boolean(collab.videoUrl);
                 return (
-                  <article
+                  <motion.article
                     key={collab.id}
+                    data-slider-card=""
                     data-testid={`collab-card-${collab.id}`}
-                    className="flex flex-col justify-between overflow-hidden rounded-xl border border-[#E7E0D3] bg-[#FAF8F3]/75 transition-colors hover:border-[#9E7322]/60 dark:border-[#202633] dark:bg-[#121620]"
+                    initial={{ opacity: 0.88, x: 48 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{
+                      duration: 0.42,
+                      delay: Math.min(collabIdx * 0.06, 0.3),
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    whileHover={{ y: -3 }}
+                    className="flex w-[84vw] max-w-[335px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-xl border border-[#E7E0D3] bg-[#FAF8F3]/75 transition-colors hover:border-[#9E7322]/60 sm:w-[355px] lg:w-[396px] dark:border-[#202633] dark:bg-[#121620]"
                   >
                     <div>
                       {/* 100% Text & Name Matched Company Work Visual */}
@@ -955,7 +992,8 @@ export function ServiceShowcaseAndBooking({
                           <img
                             src={resolvePublicAssetUrl(collab.imageUrl)}
                             alt={collab.partnershipTitle[lang]}
-                            decoding="async"
+                            loading="eager"
+                            decoding="sync"
                             referrerPolicy="no-referrer"
                             className="h-full w-full object-cover object-center"
                           />
@@ -1029,10 +1067,10 @@ export function ServiceShowcaseAndBooking({
                         <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                       </button>
                     </div>
-                  </article>
+                  </motion.article>
                 );
               })}
-            </div>
+            </HorizontalSlider>
           </div>
         </div>
 
@@ -1110,7 +1148,17 @@ export function ServiceShowcaseAndBooking({
           </div>
 
           {pricingMode === 'packages' ? (
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <HorizontalSlider
+              lang={lang}
+              count={SERVICE_PACKAGES.length}
+              testIdPrefix="packages-slider"
+              ariaLabel={
+                lang === 'bn'
+                  ? 'সার্ভিস প্যাকেজ ও দর স্লাইডার'
+                  : 'Personal service packages slider'
+              }
+              className="mt-6"
+            >
               {SERVICE_PACKAGES.map((pkg, pkgIdx) => {
                 const isSelected = !isCustomApplied && selectedPackageId === pkg.id;
                 const isDarkFeatured = Boolean(pkg.featured);
@@ -1118,13 +1166,18 @@ export function ServiceShowcaseAndBooking({
                 return (
                   <motion.div
                     key={pkg.id}
+                    data-slider-card=""
                     data-testid={`package-card-${pkg.id}`}
-                    initial={{ opacity: 0.94, y: 12 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 'some' }}
-                    transition={{ duration: 0.3, delay: pkgIdx * 0.035, ease: [0.16, 1, 0.3, 1] }}
-                    whileHover={{ y: -2 }}
-                    className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border p-5 transition-colors sm:p-6 ${
+                    initial={{ opacity: 0.88, x: 48 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{
+                      duration: 0.42,
+                      delay: Math.min(pkgIdx * 0.06, 0.32),
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    whileHover={{ y: -3 }}
+                    className={`relative flex w-[84vw] max-w-[320px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border p-5 transition-colors sm:w-[320px] sm:p-6 lg:w-[340px] ${
                       isDarkFeatured
                         ? 'border-[#D4AF37]/45 bg-[#0B0D12] text-[#F6F3EC] shadow-[0_24px_60px_-24px_rgba(11,13,18,0.68)]'
                         : 'border-[#DFD8CA] bg-white text-[#111318] shadow-[0_14px_40px_-24px_rgba(11,13,18,0.12)] dark:border-[#242A36] dark:bg-[#0E1117] dark:text-[#F6F3EC]'
@@ -1231,7 +1284,7 @@ export function ServiceShowcaseAndBooking({
                   </motion.div>
                 );
               })}
-            </div>
+            </HorizontalSlider>
           ) : (
             /* CUSTOM SERVICE BUILDER PANEL */
             <div
@@ -2589,7 +2642,7 @@ export function ServiceShowcaseAndBooking({
                         </a>
 
                         <a
-                          href={receiptAssets?.pdfUrl || receiptAssets?.pdfDataUrl || '#'}
+                          href={receiptAssets?.pdfUrl || receiptAssets?.pdfDataUrl || undefined}
                           download={
                             receiptAssets?.filename ||
                             `${isReceived ? 'Payment_Received_Receipt' : 'Pending_Order_Receipt'}_${receipt.orderId}.pdf`
@@ -2615,7 +2668,7 @@ export function ServiceShowcaseAndBooking({
                         </a>
 
                         <a
-                          href={receiptAssets?.pngUrl || receiptAssets?.pngDataUrl || '#'}
+                          href={receiptAssets?.pngUrl || receiptAssets?.pngDataUrl || undefined}
                           download={
                             receiptAssets?.pngFilename ||
                             `${isReceived ? 'Payment_Received_Receipt' : 'Pending_Order_Receipt'}_${receipt.orderId}.png`

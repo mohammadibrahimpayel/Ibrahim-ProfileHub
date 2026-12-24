@@ -43,19 +43,22 @@
         var host = (window.location.hostname || '').toLowerCase();
         var pathname = window.location.pathname || '/';
         var segments = pathname.split('/').filter(Boolean);
+        var isStaticAsset = /\.(js|mjs|css|png|jpe?g|webp|svg|ico|pdf|mp4|woff2?|json)$/i.test(pathname);
         var target = '/';
         if (host.endsWith('.github.io') && segments.length > 0) {
           target = '/' + segments[0] + '/';
-          if (segments[1] === 'docs') {
+          if (segments[1] === 'docs' && segments.length > 2) {
             target = '/' + segments[0] + '/docs/';
           }
         }
         var fullTarget = target + (window.location.search || '') + (window.location.hash || '');
         window.__ibrahimHomeTarget = fullTarget;
+        if (isStaticAsset) return;
         try {
-          var key = 'ip_404_redir_' + pathname;
-          if (!sessionStorage.getItem(key) && pathname !== target) {
-            sessionStorage.setItem(key, '1');
+          var key = 'ip_404_redir_ts_' + pathname;
+          var lastTs = Number(sessionStorage.getItem(key) || '0');
+          if (pathname !== target && (!lastTs || Date.now() - lastTs > 5000)) {
+            sessionStorage.setItem(key, String(Date.now()));
             window.location.replace(fullTarget);
           }
         } catch (e) {

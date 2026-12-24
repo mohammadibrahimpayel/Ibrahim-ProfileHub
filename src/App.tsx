@@ -18,8 +18,10 @@ import { HeroSection } from './components/HeroSection';
 import { ServicesSection } from './components/ServicesSection';
 import { ServiceShowcaseAndBooking } from './components/ServiceShowcaseAndBooking';
 import { GallerySection } from './components/GallerySection';
+import { TeamSection } from './components/TeamSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { RecruiterReadinessSection } from './components/RecruiterReadinessSection';
+import { CareerReferralSection } from './components/CareerReferralSection';
 import { AboutAndCVSection } from './components/AboutAndCVSection';
 import { FAQSection } from './components/FAQSection';
 import { MeetingScheduler } from './components/MeetingScheduler';
@@ -241,6 +243,12 @@ export default function App() {
               items={portfolioData.gallery}
               videoReel={portfolioData.videoReel}
             />
+
+            <TeamSection
+              lang={lang}
+              members={portfolioData.teamMembers ?? []}
+              onConnectWithRole={handleSelectServiceTopic}
+            />
           </div>
 
           <TestimonialsSection
@@ -254,6 +262,13 @@ export default function App() {
             data={portfolioData}
             onOpenInterviewDeck={() => setInterviewDeckOpen(true)}
             onInviteForRole={handleSelectServiceTopic}
+          />
+
+          <CareerReferralSection
+            lang={lang}
+            data={portfolioData}
+            onOpenCvModal={() => setCvModalOpen(true)}
+            onScheduleReferral={handleSelectServiceTopic}
           />
 
           <AboutAndCVSection

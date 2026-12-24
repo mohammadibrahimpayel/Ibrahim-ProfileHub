@@ -10,6 +10,7 @@ import {
   Palette,
   Play,
   ShoppingBag,
+  Smartphone,
 } from 'lucide-react';
 import type { Language, ServiceItem } from '../data/portfolioData';
 import { resolvePublicAssetUrl } from '../utils/portfolioLogic';
@@ -17,6 +18,7 @@ import {
   SERVICE_PROOF_PREVIEWS,
   type ServiceWorkCategory,
 } from '../utils/serviceBookingLogic';
+import { HorizontalSlider } from './HorizontalSlider';
 
 interface ServicesSectionProps {
   lang: Language;
@@ -30,6 +32,7 @@ const SERVICE_ICONS: Record<string, typeof ShoppingBag> = {
   'srv-ecommerce': ShoppingBag,
   'srv-branding': Palette,
   'srv-web': Code2,
+  'srv-app': Smartphone,
   'srv-video': Clapperboard,
   'srv-admin': FileSpreadsheet,
   'srv-research': Cpu,
@@ -39,6 +42,7 @@ const SERVICE_TO_CATEGORY: Record<string, ServiceWorkCategory> = {
   'srv-ecommerce': 'ecommerce',
   'srv-branding': 'graphic',
   'srv-web': 'web',
+  'srv-app': 'web',
   'srv-video': 'video',
   'srv-admin': 'all',
   'srv-research': 'web',
@@ -126,20 +130,42 @@ export function ServicesSection({
           </div>
         </motion.div>
 
-        {/* Dynamic Asymmetric Corporate Capabilities Bento */}
-        <div className="mt-7 grid grid-cols-1 gap-4 sm:mt-11 sm:grid-cols-2 sm:gap-5 lg:grid-cols-12">
+        {/* Affordable Quality Value Bar */}
+        <motion.div
+          initial={{ opacity: 0.94, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 'some' }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-5 flex flex-col justify-between gap-2 border-b border-[#EDE8DE] pb-5 sm:mt-6 sm:flex-row sm:items-center dark:border-[#1E232E]"
+        >
+          <p className="text-xs font-bold text-[#14284B] sm:text-sm dark:text-[#E5C158]">
+            {lang === 'bn'
+              ? 'স্বল্প মূল্যে সেরা সার্ভিস প্রদান করি'
+              : 'Best Quality Digital Services at Affordable Rates'}
+          </p>
+          <p className="text-[11.5px] font-medium text-[#575A63] sm:text-xs dark:text-[#A4A8B4]">
+            {lang === 'bn'
+              ? 'অ্যাপ ডিজাইন ও ডেভেলপমেন্ট · ওয়েব ডিজাইন ও ডেভেলপমেন্ট · ভিডিও এডিটিং · গ্রাফিক ডিজাইন ও আরও অনেক কিছু'
+              : 'App Design & Dev · Web Design & Dev · Video Editing · Graphic Design & more'}
+          </p>
+        </motion.div>
+
+        {/* Single-Line Animated Capabilities Slider */}
+        <HorizontalSlider
+          lang={lang}
+          count={services.length}
+          testIdPrefix="services-slider"
+          ariaLabel={
+            lang === 'bn'
+              ? 'ব্যক্তিগত দক্ষতা ও সরাসরি সেবা স্লাইডার'
+              : 'Personal capabilities and services slider'
+          }
+          className="mt-6 sm:mt-8"
+        >
           {services.map((service, idx) => {
             const Icon = SERVICE_ICONS[service.id] ?? Cpu;
-            const spanClasses = [
-              'lg:col-span-7',
-              'lg:col-span-5',
-              'lg:col-span-5',
-              'lg:col-span-7',
-              'lg:col-span-6',
-              'lg:col-span-6',
-            ];
-            const isSovereignDark = idx === 0 || idx === 3;
-            const colSpan = spanClasses[idx % spanClasses.length];
+            const isSovereignDark =
+              services.length >= 7 ? idx === 0 || idx === 4 : idx === 0 || idx === 3;
             const mappedCategory = SERVICE_TO_CATEGORY[service.id] ?? 'all';
             const proofPreview = SERVICE_PROOF_PREVIEWS.find(
               (p) => p.serviceId === service.id
@@ -148,17 +174,18 @@ export function ServicesSection({
             return (
               <motion.article
                 key={service.id}
+                data-slider-card=""
                 data-testid={`service-card-${service.id}`}
-                initial={{ opacity: 0.94, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                whileHover={{ y: -3 }}
-                viewport={{ once: true, amount: 'some' }}
+                initial={{ opacity: 0.88, x: 48 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                whileHover={{ y: -4 }}
+                viewport={{ once: true, amount: 0.15 }}
                 transition={{
-                  duration: 0.28,
-                  delay: idx * 0.04,
+                  duration: 0.42,
+                  delay: Math.min(idx * 0.06, 0.32),
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className={`${colSpan} group relative flex flex-col justify-between overflow-hidden rounded-2xl border p-5 transition-all duration-200 sm:p-7 ${
+                className={`group relative flex w-[84vw] max-w-[330px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border p-5 transition-all duration-200 sm:w-[340px] sm:p-6 lg:w-[356px] ${
                   isSovereignDark
                     ? 'border-[#D4AF37]/30 bg-[#0B0D12] text-[#F6F3EC] shadow-[0_24px_60px_-24px_rgba(11,13,18,0.65)] hover:border-[#D4AF37]/60 dark:border-[#D4AF37]/35 dark:bg-[#0B0E15]'
                     : 'border-[#DFD8CA] bg-[#FFFFFF] text-[#111318] shadow-[0_14px_40px_-24px_rgba(17,19,24,0.12)] hover:border-[#9E7322]/60 dark:border-[#242A36] dark:bg-[#0E1117] dark:text-[#F6F3EC] dark:hover:border-[#D4AF37]/50'
@@ -336,7 +363,7 @@ export function ServicesSection({
               </motion.article>
             );
           })}
-        </div>
+        </HorizontalSlider>
       </div>
     </section>
   );

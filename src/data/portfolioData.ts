@@ -100,6 +100,24 @@ export interface AssistantPersonaEntry {
   voiceGender: 'female' | 'male';
 }
 
+export interface TeamMemberItem {
+  id: string;
+  name: LocalizedText;
+  role: LocalizedText;
+  specialty: LocalizedText;
+  bio: LocalizedText;
+  photoUrl: string;
+  serviceTopic: LocalizedText;
+  isLead?: boolean;
+}
+
+export interface LearningSkillItem {
+  id: string;
+  title: LocalizedText;
+  focus: LocalizedText;
+  status: LocalizedText;
+}
+
 export interface PortfolioData {
   profile: {
     name: LocalizedText;
@@ -152,11 +170,13 @@ export interface PortfolioData {
   faqs: FaqItem[];
   videoReel?: ProfileVideoReel;
   assistantPersonas?: AssistantPersonaEntry[];
+  teamMembers?: TeamMemberItem[];
+  learningSkills?: LearningSkillItem[];
   galleryVersion?: number;
 }
 
 export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
-  galleryVersion: 4,
+  galleryVersion: 5,
   profile: {
     name: {
       en: 'Md. Ibrahim',
@@ -294,21 +314,37 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       id: 'srv-web',
       index: '03.',
       title: {
-        en: 'AI-Accelerated Web Design & Prototyping',
-        bn: 'এআই-সমর্থিত ওয়েব ডিজাইন ও ডেভেলপমেন্ট',
+        en: 'Web Design & Development',
+        bn: 'ওয়েব ডিজাইন ও ডেভেলপমেন্ট',
       },
       summary: {
-        en: 'Designing and shipping fast, mobile-first business websites, executive portfolios, and lead-capture landing pages powered by modern AI workflows.',
-        bn: 'আধুনিক ওয়েব প্রযুক্তি ও এআই প্ল্যাটফর্মের সমন্বয়ে প্রতিষ্ঠানের জন্য রেসপন্সিভ কর্পোরেট ওয়েবসাইট, পোর্টফোলিও ও ল্যান্ডিং পেজ নির্মাণ।',
+        en: 'Designing and building fast, mobile-first business websites, executive portfolios, and lead-capture landing pages at affordable rates.',
+        bn: 'স্বল্প মূল্যে আধুনিক ও মোবাইল-ফ্রেন্ডলি বিজনেস ওয়েবসাইট, পোর্টফোলিও এবং ল্যান্ডিং পেজ ডিজাইন ও ডেভেলপমেন্ট।',
       },
       deliverables: {
-        en: ['Responsive Multi-Screen UI', 'Rapid AI-Driven Engineering', 'Conversion-Ready Landing Pages'],
-        bn: ['মাল্টি-ডিভাইস রেসপন্সিভ ইন্টারফেস', 'দ্রুত এআই-সমর্থিত ডেভেলপমেন্ট', 'বিজনেস পোর্টফোলিও ও ল্যান্ডিং পেজ'],
+        en: ['Responsive Multi-Screen UI', 'Rapid AI-Assisted Builds', 'Conversion-Ready Landing Pages'],
+        bn: ['মাল্টি-ডিভাইস রেসপন্সিভ ইন্টারফেস', 'দ্রুত ও আধুনিক ডেভেলপমেন্ট', 'বিজনেস পোর্টফোলিও ও ল্যান্ডিং পেজ'],
+      },
+    },
+    {
+      id: 'srv-app',
+      index: '04.',
+      title: {
+        en: 'App Design & Development',
+        bn: 'অ্যাপ ডিজাইন ও ডেভেলপমেন্ট',
+      },
+      summary: {
+        en: 'Clean mobile app UI design, interactive prototypes, and budget-friendly business web/mobile app solutions tailored to your needs.',
+        bn: 'ব্যবসা ও ব্যক্তিগত উদ্যোগের জন্য আধুনিক মোবাইল অ্যাপ ডিজাইন, প্রোটোটাইপ এবং স্বল্প মূল্যে কার্যকর অ্যাপ ডেভেলপমেন্ট সেবা।',
+      },
+      deliverables: {
+        en: ['Mobile App UI & Prototyping', 'Android / Web App Builds', 'Affordable Business Solutions'],
+        bn: ['মোবাইল অ্যাপ UI ও প্রোটোটাইপ', 'অ্যান্ড্রয়েড ও ওয়েব অ্যাপ নির্মাণ', 'স্বল্প মূল্যে কাস্টম সমাধান'],
       },
     },
     {
       id: 'srv-video',
-      index: '04.',
+      index: '05.',
       title: {
         en: 'Commercial Video Editing & Visual Media',
         bn: 'কমার্শিয়াল ভিডিও এডিটিং ও ভিজ্যুয়াল মিডিয়া',
@@ -324,7 +360,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     },
     {
       id: 'srv-admin',
-      index: '05.',
+      index: '06.',
       title: {
         en: 'Executive Office & Account Administration',
         bn: 'এক্সিকিউটিভ অফিস ও হিসাব ব্যবস্থাপনা',
@@ -340,7 +376,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     },
     {
       id: 'srv-research',
-      index: '06.',
+      index: '07.',
       title: {
         en: 'IT Operations & Applied AI Research',
         bn: 'আইটি অপারেশন ও অ্যাপ্লায়েড এআই রিসার্চ',
@@ -665,6 +701,186 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       aspect: 'standard',
       focalPoint: 'upper',
     },
+    {
+      id: 'gal-rgb-desk-night',
+      category: 'setup',
+      imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-22_at_7.07.52_PM_bd8bddad.jpeg',
+      title: {
+        en: 'Late-Night Creative Workstation & Editing Focus',
+        bn: 'রাতের ক্রিয়েটিভ ওয়ার্কস্টেশন ও ডিজাইন-এডিটিং মনোযোগ',
+      },
+      subtitle: {
+        en: 'Home Studio · Night Setup',
+        bn: 'হোম স্টুডিও · নাইট সেটআপ',
+      },
+      description: {
+        en: 'Dual-lit RGB desktop setup running design and editing workflows late into the night, turning ideas into crisp finished deliverables.',
+        bn: 'রাতের নিরিবিলি পরিবেশে আরজিবি ডেস্কটপ সেটআপে ডিজাইন ও ভিডিও এডিটিংয়ের কাজ—যেখানে প্রতিটি আইডিয়া রূপ নেয় নিখুঁত ফাইনাল আউটপুটে।',
+      },
+      dateLabel: { en: 'Night Ops · 2026', bn: 'নাইট ওয়ার্ক · ২০২৬' },
+      aspect: 'standard',
+      focalPoint: 'center',
+    },
+    {
+      id: 'gal-team-cake-group',
+      category: 'design',
+      imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-22_at_7.07.52_PM_1fbd1756.jpeg',
+      title: {
+        en: 'Shared Milestones & Brotherhood Around the Table',
+        bn: 'একসাথে উদযাপন, বন্ধুত্ব ও টিমের আন্তরিক বন্ধন',
+      },
+      subtitle: {
+        en: 'Team Bonding · Celebration Moment',
+        bn: 'টিম বন্ডিং ও উদযাপনের মুহূর্ত',
+      },
+      description: {
+        en: 'Cutting a cake together with close friends and teammates—because strong trust, laughter, and unity fuel every project we take on.',
+        bn: 'কাছের বন্ধু ও সহকর্মীদের সাথে একসাথে কেক কাটার আনন্দঘন মুহূর্ত—কারণ পারস্পরিক বিশ্বাস ও একতাই আমাদের প্রতিটি কাজের মূল শক্তি।',
+      },
+      dateLabel: { en: 'Team Moment · 2026', bn: 'টিম মুহূর্ত · ২০২৬' },
+      aspect: 'standard',
+      focalPoint: 'center',
+    },
+    {
+      id: 'gal-team-selfie-cake',
+      category: 'design',
+      imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-22_at_7.07.52_PM_a7c6776c_upright.jpeg',
+      title: {
+        en: 'Candid Group Selfie Celebrating Together',
+        bn: 'কেক টেবিলে বন্ধু ও টিমের সাথে প্রাণবন্ত গ্রুপ সেলফি',
+      },
+      subtitle: {
+        en: 'Team Bonding · Group Memory',
+        bn: 'টিম স্মৃতি ও গ্রুপ সেলফি',
+      },
+      description: {
+        en: 'Capturing the lighter side of teamwork with close friends around the cake table—authentic bonds that extend beyond daily work.',
+        bn: 'দৈনন্দিন কাজের বাইরে বন্ধুদের সাথে প্রাণখোলা হাসি ও আড্ডার স্মৃতি—যা আমাদের সম্পর্ককে আরও দৃঢ় ও আন্তরিক করে তোলে।',
+      },
+      dateLabel: { en: 'Group Selfie · 2026', bn: 'গ্রুপ সেলফি · ২০২৬' },
+      aspect: 'standard',
+      focalPoint: 'upper',
+    },
+    {
+      id: 'gal-call-booth',
+      category: 'media',
+      imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-22_at_7.07.52_PM_9c0fb1a3.jpeg',
+      title: {
+        en: 'Direct Client Coordination & Clear Communication',
+        bn: 'ক্লায়েন্টের সাথে সরাসরি যোগাযোগ ও দ্রুত সমন্বয়',
+      },
+      subtitle: {
+        en: 'Client Support · Personal Call',
+        bn: 'সরাসরি যোগাযোগ ও সাপোর্ট',
+      },
+      description: {
+        en: 'Always staying reachable on call to understand project goals, align creative details, and keep every client updated with transparency.',
+        bn: 'প্রজেক্টের প্রতিটি ধাপ স্বচ্ছভাবে বোঝা ও সময়মতো আপডেট দেওয়ার জন্য ফোনে সরাসরি যোগাযোগ ও আন্তরিক সমন্বয় বজায় রাখা।',
+      },
+      dateLabel: { en: 'Chattogram · 2026', bn: 'চট্টগ্রাম · ২০২৬' },
+      aspect: 'standard',
+      focalPoint: 'upper',
+    },
+    {
+      id: 'gal-terracotta-portrait',
+      category: 'media',
+      imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-22_at_7.07.50_PM_3e1e0dea.jpeg',
+      title: {
+        en: 'Creative Aesthetic Rooted in Local Culture & Color',
+        bn: 'দেশীয় ঐতিহ্য ও রঙের ছোঁয়ায় সৃজনশীল পোর্ট্রেট',
+      },
+      subtitle: {
+        en: 'Personal Profile · Creative Frame',
+        bn: 'পার্সোনাল প্রোফাইল ও ফটোগ্রাফি',
+      },
+      description: {
+        en: 'Blending modern digital craft with warm Bangladeshi artistic inspiration—captured beside handcrafted terracotta wall art.',
+        bn: 'আধুনিক ডিজিটাল কাজের পাশাপাশি বাংলাদেশের ঐতিহ্যবাহী পোড়ামাটির শিল্পকর্মের পাশে তোলা একটি প্রাণবন্ত ও রঙিন পোর্ট্রেট।',
+      },
+      dateLabel: { en: 'Portrait · 2026', bn: 'পোর্ট্রেট · ২০২৬' },
+      aspect: 'standard',
+      focalPoint: 'center',
+    },
+    {
+      id: 'gal-rooftop-denim',
+      category: 'media',
+      imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-22_at_7.07.53_PM_a734270a.jpeg',
+      title: {
+        en: 'Fresh Perspective & Composed Focus Outdoors',
+        bn: 'খোলা আকাশের নিচে শান্ত মনোযোগ ও আউটডোর ফ্রেম',
+      },
+      subtitle: {
+        en: 'Personal Profile · Outdoor Portrait',
+        bn: 'আউটডোর পোর্ট্রেট ও প্রোফাইল',
+      },
+      description: {
+        en: 'Stepping away from screens for a moment of fresh air and clear thinking before diving back into client builds and creative reviews.',
+        bn: 'টানা কাজের ফাঁকে প্রকৃতির সতেজ বাতাস ও নতুন ভাবনা নিয়ে পরের প্রজেক্টের জন্য নিজেকে প্রস্তুত করার একটি শান্ত মুহূর্ত।',
+      },
+      dateLabel: { en: 'Outdoor · 2026', bn: 'আউটডোর · ২০২৬' },
+      aspect: 'standard',
+      focalPoint: 'upper',
+    },
+    {
+      id: 'gal-black-panjabi-lounge',
+      category: 'media',
+      imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-22_at_7.07.51_PM_6b8a5636.jpeg',
+      title: {
+        en: 'Evening Calm After Full-Day Digital Delivery',
+        bn: 'সন্ধ্যার প্রশান্ত মুহূর্ত ও ঐতিহ্যবাহী পাঞ্জাবি লুক',
+      },
+      subtitle: {
+        en: 'Evening Profile · Lounge Frame',
+        bn: 'সন্ধ্যার পোর্ট্রেট ও লাইফস্টাইল',
+      },
+      description: {
+        en: 'A relaxed evening portrait in traditional attire, balancing timeless cultural roots with fast-paced agency and tech ambitions.',
+        bn: 'সারাদিনের ব্যস্ত কাজের পর সন্ধ্যার নিরিবিলি পরিবেশে কালো পাঞ্জাবিতে তোলা একটি মার্জিত ও সাবলীল পোর্ট্রেট।',
+      },
+      dateLabel: { en: 'Evening · 2026', bn: 'সন্ধ্যা · ২০২৬' },
+      aspect: 'standard',
+      focalPoint: 'center',
+    },
+    {
+      id: 'gal-mirror-selfie',
+      category: 'media',
+      imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-22_at_7.07.51_PM_1edbebe6.jpeg',
+      title: {
+        en: 'Casual Behind-the-Scenes Moment on the Move',
+        bn: 'দৈনন্দিন ব্যস্ততার মাঝে ক্যাজুয়াল মিরর ফ্রেম',
+      },
+      subtitle: {
+        en: 'Mobile Snapshot · Everyday Style',
+        bn: 'মোবাইল স্ন্যাপশট ও দৈনন্দিন স্টাইল',
+      },
+      description: {
+        en: 'A candid mirror frame captured between daily commitments, reflecting approachable energy alongside disciplined project work.',
+        bn: 'দিনের নানা কাজের ফাঁকে মোবাইল ক্যামেরায় ধরা পড়া একটি স্বতঃস্ফূর্ত ও স্বাভাবিক মুহূর্ত।',
+      },
+      dateLabel: { en: 'Snapshot · 2026', bn: 'স্ন্যাপশট · ২০২৬' },
+      aspect: 'standard',
+      focalPoint: 'upper',
+    },
+    {
+      id: 'gal-black-shirt-indoor',
+      category: 'media',
+      imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-22_at_7.07.51_PM_f2afbfc7.jpeg',
+      title: {
+        en: 'Clean Everyday Frame & Confident Readiness',
+        bn: 'সাধারণ ও মার্জিত ইনডোর পোর্ট্রেট',
+      },
+      subtitle: {
+        en: 'Personal Profile · Indoor Portrait',
+        bn: 'পার্সোনাল প্রোফাইল ও ইনডোর শট',
+      },
+      description: {
+        en: 'A sharp, understated indoor portrait capturing the focus and everyday readiness behind consistent client communication.',
+        bn: 'প্রতিদিনের ক্লায়েন্ট যোগাযোগ ও কাজের প্রস্তুতির মাঝে তোলা একটি পরিচ্ছন্ন ও সাবলীল ইনডোর পোর্ট্রেট।',
+      },
+      dateLabel: { en: 'Portrait · 2026', bn: 'পোর্ট্রেট · ২০২৬' },
+      aspect: 'standard',
+      focalPoint: 'top',
+    },
   ],
   videoReel: {
     videoUrl: '/assets/media/md-ibrahim-profile-reel.mp4',
@@ -890,6 +1106,191 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         bn: 'টেকনিক্যাল ও মিডিয়া ডেস্ক লিড · মোঃ ইব্রাহিমের প্রতিনিধি',
       },
       voiceGender: 'male',
+    },
+  ],
+  teamMembers: [
+    {
+      id: 'team-ibrahim',
+      isLead: true,
+      name: {
+        en: 'Md. Ibrahim',
+        bn: 'মোঃ ইব্রাহিম',
+      },
+      role: {
+        en: 'Founder & Team Lead',
+        bn: 'প্রতিষ্ঠাতা ও টিম লিড',
+      },
+      specialty: {
+        en: 'Agency Direction · Web & App Dev · Creative Strategy',
+        bn: 'টিম পরিচালনা · ওয়েব ও অ্যাপ ডেভ · ক্রিয়েটিভ লিড',
+      },
+      bio: {
+        en: 'Leads RNI Graphics and coordinates every client project directly—combining Computer Science studies with graphic design, video editing, web/app builds, and digital operations.',
+        bn: 'RNI Graphics ও পুরো টিমের নেতৃত্ব দেন। প্রতিটি প্রজেক্ট সরাসরি তদারকি করে গ্রাফিক ডিজাইন, ভিডিও এডিটিং, ওয়েব-অ্যাপ ও ডিজিটাল অপারেশনের মান নিশ্চিত করেন।',
+      },
+      photoUrl: '/assets/aistudio/WhatsApp_Image_2025-08-01_at_20.22.55_2de43de6_5f145837.jpg',
+      serviceTopic: {
+        en: 'Interview, Zoom & Office Operations',
+        bn: 'সাক্ষাৎকার, Zoom ও অফিস অপারেশন',
+      },
+    },
+    {
+      id: 'team-tanvir',
+      name: {
+        en: 'Tanvir Ahmed',
+        bn: 'তানভীর আহমেদ',
+      },
+      role: {
+        en: 'Professional Video Editor',
+        bn: 'প্রফেশনাল ভিডিও এডিটর',
+      },
+      specialty: {
+        en: 'Reels · Commercial Cuts · Color Grading',
+        bn: 'রিলস · কমার্শিয়াল কাট · কালার গ্রেডিং',
+      },
+      bio: {
+        en: 'Leads promotional video edits, motion pacing, and crisp audio mastering for brand campaigns.',
+        bn: 'ব্র্যান্ড ক্যাম্পেইনের প্রোমোশনাল ভিডিও এডিটিং, মোশন কাট ও পরিষ্কার অডিও মাস্টারিং পরিচালনা করেন।',
+      },
+      photoUrl: '/src/assets/images/team_tanvir_bd_teen_1797943499803.jpg',
+      serviceTopic: {
+        en: 'Commercial Video Editing & Visual Media',
+        bn: 'কমার্শিয়াল ভিডিও এডিটিং ও ভিজ্যুয়াল মিডিয়া',
+      },
+    },
+    {
+      id: 'team-mehedi',
+      name: {
+        en: 'Mehedi Hasan',
+        bn: 'মেহেদী হাসান',
+      },
+      role: {
+        en: 'Admin Moderator & Operations',
+        bn: 'এডমিন মডারেটর ও অপারেশনস',
+      },
+      specialty: {
+        en: 'Page Care · Inbox SLA · Order Desk',
+        bn: 'পেজ কেয়ার · ইনবক্স রিপ্লাই · অর্ডার ডেস্ক',
+      },
+      bio: {
+        en: 'Handles Facebook page moderation, prompt customer replies, and daily order verification.',
+        bn: 'ফেসবুক পেজ মডারেশন, গ্রাহকের দ্রুত রিপ্লাই এবং দৈনিক অর্ডার ভেরিফিকেশন পরিচালনা করেন।',
+      },
+      photoUrl: '/src/assets/images/team_mehedi_bd_teen_1797943499333.jpg',
+      serviceTopic: {
+        en: 'E-Commerce Operations & Page Management',
+        bn: 'ই-কমার্স অপারেশনস ও পেজ ম্যানেজমেন্ট',
+      },
+    },
+    {
+      id: 'team-sajib',
+      name: {
+        en: 'Sajib Chowdhury',
+        bn: 'সজীব চৌধুরী',
+      },
+      role: {
+        en: 'Graphic & Brand Designer',
+        bn: 'গ্রাফিক ও ব্র্যান্ড ডিজাইনার',
+      },
+      specialty: {
+        en: 'Logos · Social Posts · Thumbnails',
+        bn: 'লোগো · সোশ্যাল পোস্ট · থাম্বনেইল',
+      },
+      bio: {
+        en: 'Designs campaign posters, YouTube thumbnails, and cohesive print-ready visual identities.',
+        bn: 'ক্যাম্পেইন পোস্টার, ইউটিউব থাম্বনেইল ও প্রিন্ট-রেডি ব্র্যান্ড ডিজাইন তৈরি করেন।',
+      },
+      photoUrl: '/src/assets/images/team_sajib_bd_teen_1797943500475.jpg',
+      serviceTopic: {
+        en: 'Corporate Graphic Design & Brand Identity',
+        bn: 'কর্পোরেট গ্রাফিক ডিজাইন ও ব্র্যান্ড আইডেন্টিটি',
+      },
+    },
+    {
+      id: 'team-fahim',
+      name: {
+        en: 'Fahim Rahman',
+        bn: 'ফাহিম রহমান',
+      },
+      role: {
+        en: 'Web Support & IT Coordinator',
+        bn: 'ওয়েব সাপোর্ট ও আইটি কো-অর্ডিনেটর',
+      },
+      specialty: {
+        en: 'Web QA · Data Sheets · Tech Support',
+        bn: 'ওয়েব কিউএ · ডাটা শিট · টেক সাপোর্ট',
+      },
+      bio: {
+        en: 'Assists with responsive website checks, organized ledgers, and reliable technical delivery.',
+        bn: 'রেসপন্সিভ ওয়েবসাইট যাচাই, হিসাব শিট ও দৈনন্দিন টেকনিক্যাল সাপোর্টে সহযোগিতা করেন।',
+      },
+      photoUrl: '/src/assets/images/team_fahim_bd_teen_1797943501544.jpg',
+      serviceTopic: {
+        en: 'Web Design & Development',
+        bn: 'ওয়েব ডিজাইন ও ডেভেলপমেন্ট',
+      },
+    },
+  ],
+  learningSkills: [
+    {
+      id: 'learn-app',
+      title: {
+        en: 'Mobile App Design & Development',
+        bn: 'মোবাইল অ্যাপ ডিজাইন ও ডেভেলপমেন্ট',
+      },
+      focus: {
+        en: 'Practicing user-friendly mobile layouts, interactive app prototypes, and practical cross-platform workflows.',
+        bn: 'ব্যবহারবান্ধব মোবাইল অ্যাপ ইন্টারফেস, প্রোটোটাইপ এবং বাস্তবসম্মত অ্যাপ ডেভেলপমেন্ট নিয়মিত শিখছি ও চর্চা করছি।',
+      },
+      status: {
+        en: 'Learning Daily',
+        bn: 'নিয়মিত শিখছি',
+      },
+    },
+    {
+      id: 'learn-web',
+      title: {
+        en: 'Modern Web Engineering & UI Craft',
+        bn: 'আধুনিক ওয়েব ডেভেলপমেন্ট ও UI ডিজাইন',
+      },
+      focus: {
+        en: 'Strengthening full-stack foundations, responsive front-end systems, and clean performance habits.',
+        bn: 'রেসপন্সিভ ওয়েবসাইট, আধুনিক UI/UX এবং ওয়েব অ্যাপ ডেভেলপমেন্টে নিজের দক্ষতা আরও বাড়াচ্ছি।',
+      },
+      status: {
+        en: 'Hands-On Practice',
+        bn: 'চর্চা চলছে',
+      },
+    },
+    {
+      id: 'learn-media',
+      title: {
+        en: 'Motion Graphics & Advanced Video Editing',
+        bn: 'মোশন গ্রাফিক্স ও উন্নত ভিডিও এডিটিং',
+      },
+      focus: {
+        en: 'Refining commercial storytelling, pacing, color balance, and brand-ready motion templates.',
+        bn: 'কমার্শিয়াল ভিডিও স্টোরিটেলিং, কালার গ্রেডিং, অডিও ব্যালেন্স ও মোশন গ্রাফিক্সে আরও দক্ষ হচ্ছি।',
+      },
+      status: {
+        en: 'Upgrading Craft',
+        bn: 'উন্নয়ন চলছে',
+      },
+    },
+    {
+      id: 'learn-ai',
+      title: {
+        en: 'Applied AI Tools & Office IT Systems',
+        bn: 'আধুনিক এআই টুলস ও অফিস আইটি সিস্টেম',
+      },
+      focus: {
+        en: 'Exploring smart automation, structured spreadsheets, and practical IT tools alongside CST studies.',
+        bn: 'কম্পিউটার সায়েন্স পড়াশোনার পাশাপাশি স্মার্ট এআই অটোমেশন ও অফিস সফটওয়্যারে প্রতিনিয়ত নতুন কিছু শিখছি।',
+      },
+      status: {
+        en: 'Continuous Growth',
+        bn: 'চলমান শিক্ষা',
+      },
     },
   ],
 };

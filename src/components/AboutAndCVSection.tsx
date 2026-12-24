@@ -10,6 +10,7 @@ import {
   GraduationCap,
   Printer,
   ShieldCheck,
+  TrendingUp,
   UserCheck,
   X,
   ZoomIn,
@@ -18,9 +19,11 @@ import {
 import type { Language, PortfolioData } from '../data/portfolioData';
 import {
   downloadCvPdf,
+  downloadPrintableCvHtml,
   resolvePublicAssetUrl,
 } from '../utils/portfolioLogic';
 import { BrandMark } from './BrandLogo';
+import { HorizontalSlider } from './HorizontalSlider';
 
 interface AboutAndCVSectionProps {
   lang: Language;
@@ -54,11 +57,19 @@ export function AboutAndCVSection({
     if (ok) {
       setPrintFeedback(
         lang === 'bn'
-          ? 'সিভি ডাউনলোড সম্পন্ন হয়েছে।'
-          : 'CV PDF downloaded.'
+          ? 'অফিশিয়াল সিভি PDF ডাউনলোড সম্পন্ন হয়েছে।'
+          : 'Official CV PDF downloaded.'
       );
       window.setTimeout(() => setPrintFeedback(null), 4000);
     } else {
+      const htmlSaved = downloadPrintableCvHtml(data, lang);
+      if (htmlSaved) {
+        setPrintFeedback(
+          lang === 'bn'
+            ? 'প্রিন্টেবল সিভি ফাইল সেভ হয়েছে—খুলে PDF হিসেবে প্রিন্ট/সংরক্ষণ করুন।'
+            : 'Printable CV saved—open to print or Save as PDF.'
+        );
+      }
       onOpenCvModal();
     }
   };
@@ -312,6 +323,77 @@ export function AboutAndCVSection({
               </div>
             </div>
           </div>
+
+          {data.learningSkills && data.learningSkills.length > 0 && (
+            <div
+              data-testid="learning-skills-section"
+              className="mt-6 rounded-2xl border border-[#DFD8CA] bg-[#FAF8F3] p-5 sm:mt-8 sm:p-6 dark:border-[#242A36] dark:bg-[#0E1117]"
+            >
+              <div className="flex flex-col justify-between gap-2 border-b border-[#E3DDD1] pb-3.5 sm:flex-row sm:items-end dark:border-[#1E232E]">
+                <div>
+                  <p className="font-mono-tabular flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#9E7322] dark:text-[#E5C158]">
+                    <TrendingUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      {lang === 'bn'
+                        ? 'দক্ষতা উন্নয়ন ও নিয়মিত শিক্ষা'
+                        : 'Active Learning & Skill Development'}
+                    </span>
+                  </p>
+                  <h3 className="font-editorial mt-1 text-lg font-bold text-[#0B0D12] sm:text-xl dark:text-[#F6F3EC]">
+                    {lang === 'bn'
+                      ? 'প্রতিদিন নতুন প্রযুক্তি শিখছি ও নিজের দক্ষতা বাড়াচ্ছি'
+                      : 'Skills I Am Actively Developing & Practicing'}
+                  </h3>
+                </div>
+                <p className="max-w-sm text-xs leading-relaxed text-[#525660] dark:text-[#A39F96]">
+                  {lang === 'bn'
+                    ? 'কাজ ও পড়াশোনার পাশাপাশি নিয়মিত চর্চার মাধ্যমে আরও মানসম্মত সেবা দিতে নিজেকে প্রস্তুত করছি।'
+                    : 'Continuously sharpening practical craft alongside my Computer Science diploma.'}
+                </p>
+              </div>
+
+              <HorizontalSlider
+                lang={lang}
+                count={data.learningSkills.length}
+                testIdPrefix="learning-slider"
+                ariaLabel={
+                  lang === 'bn'
+                    ? 'চলমান দক্ষতা উন্নয়ন স্লাইডার'
+                    : 'Active learning and skill development slider'
+                }
+                className="mt-4"
+              >
+                {data.learningSkills.map((item, idx) => (
+                  <motion.div
+                    key={item.id}
+                    data-slider-card=""
+                    initial={{ opacity: 0.88, x: 40 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{
+                      duration: 0.38,
+                      delay: Math.min(idx * 0.06, 0.28),
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    whileHover={{ y: -2 }}
+                    className="flex w-[80vw] max-w-[280px] shrink-0 snap-start flex-col justify-between rounded-xl border border-[#DFD8CA] bg-white p-4 shadow-xs transition-colors hover:border-[#9E7322]/55 sm:w-[285px] lg:w-[295px] dark:border-[#242A36] dark:bg-[#121620] dark:hover:border-[#D4AF37]/45"
+                  >
+                    <div>
+                      <p className="font-mono-tabular text-[10.5px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                        {item.status[lang]}
+                      </p>
+                      <h4 className="font-editorial mt-1.5 text-sm font-bold leading-snug text-[#0B0D12] sm:text-[15px] dark:text-[#F6F3EC]">
+                        {item.title[lang]}
+                      </h4>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#4F535E] dark:text-[#B5B9C4]">
+                        {item.focus[lang]}
+                      </p>
+                    </div>
+                  </motion.div>
+                ))}
+              </HorizontalSlider>
+            </div>
+          )}
         </div>
 
         {/* Complete Personal Profile Dossier */}

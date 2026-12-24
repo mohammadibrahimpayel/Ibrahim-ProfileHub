@@ -47,6 +47,7 @@ import {
   parseJsonResponseSafe,
   preparePhoneSpeechText,
   resolvePublicAssetUrl,
+  selectPreferredBrowserVoice,
   stripMarkdownForSpeech,
   validateCallbackPhone,
   validateMeetingForm,
@@ -265,16 +266,27 @@ test('mergePortfolioDataWithDefaults restores missing reviews/faqs from legacy o
   assert.ok(merged.faqs.length >= 5);
 });
 
-test('DEFAULT_PORTFOLIO_DATA.gallery contains strictly the 6 user photos and removes legacy stock items on upgrade', () => {
+test('DEFAULT_PORTFOLIO_DATA.gallery contains strictly the 15 user photos and removes legacy stock items on upgrade', () => {
   const urls = DEFAULT_PORTFOLIO_DATA.gallery.map((g) => g.imageUrl);
-  assert.equal(DEFAULT_PORTFOLIO_DATA.gallery.length, 6);
-  assert.equal(new Set(urls).size, 6);
+  assert.equal(DEFAULT_PORTFOLIO_DATA.gallery.length, 15);
+  assert.equal(new Set(urls).size, 15);
+  // Original 6 photos
   assert.ok(urls.some((u) => u.includes('db350209.jpeg')));
   assert.ok(urls.some((u) => u.includes('925648e3.jpeg')));
   assert.ok(urls.some((u) => u.includes('f223d853.jpeg')));
   assert.ok(urls.some((u) => u.includes('9d7d3352.jpeg')));
   assert.ok(urls.some((u) => u.includes('3fd4dc21.jpeg')));
   assert.ok(urls.some((u) => u.includes('521926d7.jpeg')));
+  // 9 new user-uploaded photos (including upright rotated group selfie)
+  assert.ok(urls.some((u) => u.includes('bd8bddad.jpeg')));
+  assert.ok(urls.some((u) => u.includes('1fbd1756.jpeg')));
+  assert.ok(urls.some((u) => u.includes('a7c6776c_upright.jpeg')));
+  assert.ok(urls.some((u) => u.includes('9c0fb1a3.jpeg')));
+  assert.ok(urls.some((u) => u.includes('3e1e0dea.jpeg')));
+  assert.ok(urls.some((u) => u.includes('a734270a.jpeg')));
+  assert.ok(urls.some((u) => u.includes('6b8a5636.jpeg')));
+  assert.ok(urls.some((u) => u.includes('1edbebe6.jpeg')));
+  assert.ok(urls.some((u) => u.includes('f2afbfc7.jpeg')));
   assert.equal(urls.some((u) => u.includes('/src/assets/images/')), false);
 
   const legacyGalleryV2 = {
@@ -304,9 +316,10 @@ test('DEFAULT_PORTFOLIO_DATA.gallery contains strictly the 6 user photos and rem
   };
 
   const upgraded = mergePortfolioDataWithDefaults(legacyGalleryV2);
-  assert.equal(upgraded.galleryVersion, 4);
+  assert.equal(upgraded.galleryVersion, 5);
   assert.equal(upgraded.gallery.some((g) => g.id === 'gal-workstation'), false);
   assert.ok(upgraded.gallery.some((g) => g.id === 'gal-award-ceremony'));
+  assert.ok(upgraded.gallery.some((g) => g.id === 'gal-team-selfie-cake'));
   assert.ok(upgraded.gallery.some((g) => g.id === 'gal-custom-1'));
   assert.ok(upgraded.videoReel?.videoUrl.endsWith('.mp4'));
   assert.equal(upgraded.videoReel?.chapters.length, 6);
@@ -507,11 +520,13 @@ test('24/7 voice call helpers strip markdown, format duration, and generate bili
   assert.ok(cleaned.includes('Fast turnaround'));
 
   const bnGreeting = buildVoiceCallGreeting('bn', 'আরিয়ান মাহমুদ');
+  assert.ok(bnGreeting.includes('আসসালামু আলাইকুম'));
   assert.ok(bnGreeting.includes('আরিয়ান মাহমুদ'));
   assert.ok(bnGreeting.includes('মোহাম্মদ ইব্রাহিমের'));
   assert.ok(bnGreeting.includes('২৪/৭'));
 
   const enGreeting = buildVoiceCallGreeting('en', 'Aryan Mahmud');
+  assert.ok(enGreeting.includes('Assalamu Alaikum'));
   assert.ok(enGreeting.includes('Aryan Mahmud'));
   assert.ok(enGreeting.includes('Mohammad Ibrahim'));
   assert.ok(enGreeting.includes('24/7'));
@@ -645,7 +660,15 @@ test('preparePhoneSpeechText formats Bangla 24/7, strips emojis, and spaces phon
   assert.ok(bnSpeech.includes('09611 525 249'));
 
   const greeting = buildVoiceCallGreeting('bn', 'নাদিয়া রহমান');
-  assert.ok(greeting.startsWith('হ্যালো?'));
+  assert.ok(greeting.startsWith('আসসালামু আলাইকুম!'));
+  const enGreeting = buildVoiceCallGreeting('en', 'Tahmid Hasan');
+  assert.ok(enGreeting.startsWith('Assalamu Alaikum!'));
+
+  const bnSalamReply = generateInstantSupportReply('আসসালামু আলাইকুম', 'bn', DEFAULT_PORTFOLIO_DATA, 'তাহমিদ হাসান');
+  assert.ok(bnSalamReply.text.includes('ওয়ালাইকুমুস সালাম'));
+  const enSalamReply = generateInstantSupportReply('Assalamu Alaikum', 'en', DEFAULT_PORTFOLIO_DATA, 'Tahmid Hasan');
+  assert.ok(enSalamReply.text.includes('Wa Alaikum Assalam'));
+  assert.equal(/[\u0980-\u09FF]/.test(enSalamReply.text), false);
 });
 
 test('generateHumanVoiceCallReply speaks naturally without markdown or click-button phrasing', () => {
@@ -1260,4 +1283,102 @@ test('preparePhoneSpeechText converts mixed English brands, abbreviations, and �
   assert.ok(out.includes('ফটোশপ'));
   assert.ok(out.includes('পিডিএফ'));
   assert.ok(out.includes('01752 736 311'));
+});
+
+test('selectPreferredBrowserVoice strictly picks male English and Bengali voices across Android, Windows, Chrome, and iOS', () => {
+  const androidPick = selectPreferredBrowserVoice(
+    [
+      { name: 'English United States', lang: 'en-US' },
+      { name: 'en-us-x-sfg-local', lang: 'en-US' },
+      { name: 'en-us-x-tpc-network', lang: 'en-US' },
+      { name: 'en-gb-x-rjs-local', lang: 'en-GB' },
+    ],
+    'en'
+  );
+  assert.equal(androidPick.voice?.name, 'en-gb-x-rjs-local');
+  assert.equal(androidPick.lang, 'en-GB');
+  assert.equal(androidPick.isExplicitMale, true);
+
+  const chromePick = selectPreferredBrowserVoice(
+    [
+      { name: 'Google US English', lang: 'en-US' },
+      { name: 'Google UK English Female', lang: 'en-GB' },
+      { name: 'Google UK English Male', lang: 'en-GB' },
+    ],
+    'en'
+  );
+  assert.equal(chromePick.voice?.name, 'Google UK English Male');
+  assert.equal(chromePick.lang, 'en-GB');
+  assert.equal(chromePick.isExplicitMale, true);
+
+  const winPick = selectPreferredBrowserVoice(
+    [
+      { name: 'Microsoft Zira Desktop', lang: 'en-US' },
+      { name: 'Microsoft David Desktop', lang: 'en-US' },
+    ],
+    'en'
+  );
+  assert.equal(winPick.voice?.name, 'Microsoft David Desktop');
+  assert.equal(winPick.isExplicitMale, true);
+
+  const femaleOnly = selectPreferredBrowserVoice(
+    [{ name: 'Google US English', lang: 'en-US' }],
+    'en'
+  );
+  assert.equal(femaleOnly.isExplicitMale, false);
+  assert.equal(femaleOnly.pitch, 0.62);
+
+  const bnPick = selectPreferredBrowserVoice(
+    [
+      { name: 'Microsoft Nabanita Online (Natural)', lang: 'bn-BD' },
+      { name: 'Microsoft Pradeep Online (Natural)', lang: 'bn-BD' },
+    ],
+    'bn'
+  );
+  assert.equal(bnPick.voice?.name, 'Microsoft Pradeep Online (Natural)');
+  assert.equal(bnPick.lang, 'bn-BD');
+  assert.equal(bnPick.isExplicitMale, true);
+
+  const edgePick = selectPreferredBrowserVoice(
+    [
+      { name: 'Microsoft Aria Online (Natural) - English (United States)', lang: 'en-US', localService: false },
+      { name: 'Microsoft Jenny Online (Natural) - English (United States)', lang: 'en-US', localService: false },
+      { name: 'Microsoft Guy Online (Natural) - English (United States)', lang: 'en-US', localService: false },
+    ],
+    'en'
+  );
+  assert.equal(edgePick.voice?.name, 'Microsoft Guy Online (Natural) - English (United States)');
+  assert.equal(edgePick.isExplicitMale, true);
+
+  const applePick = selectPreferredBrowserVoice(
+    [
+      { name: 'Samantha', lang: 'en-US', localService: true },
+      { name: 'Daniel', lang: 'en-GB', localService: true },
+    ],
+    'en'
+  );
+  assert.equal(applePick.voice?.name, 'Daniel');
+  assert.equal(applePick.lang, 'en-GB');
+  assert.equal(applePick.isExplicitMale, true);
+
+  const androidIogExcluded = selectPreferredBrowserVoice(
+    [
+      { name: 'en-us-x-iog-local', lang: 'en-US', localService: true },
+      { name: 'en-us-x-iom-local', lang: 'en-US', localService: true },
+    ],
+    'en'
+  );
+  assert.equal(androidIogExcluded.voice?.name, 'en-us-x-iom-local');
+  assert.equal(androidIogExcluded.isExplicitMale, true);
+
+  const localFallbackOverCloudFemale = selectPreferredBrowserVoice(
+    [
+      { name: 'Google US English', lang: 'en-US', localService: false },
+      { name: 'Microsoft Zira Desktop', lang: 'en-US', localService: true },
+    ],
+    'en'
+  );
+  assert.equal(localFallbackOverCloudFemale.voice?.name, 'Microsoft Zira Desktop');
+  assert.equal(localFallbackOverCloudFemale.isExplicitMale, false);
+  assert.equal(localFallbackOverCloudFemale.pitch, 0.62);
 });

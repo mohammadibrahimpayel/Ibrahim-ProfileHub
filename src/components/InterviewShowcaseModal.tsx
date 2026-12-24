@@ -119,13 +119,15 @@ export function InterviewShowcaseModal({
     setBusyAction('cv');
     const ok = await downloadCvPdf(data.profile.cvPdfUrl);
     setBusyAction(null);
-    if (ok) {
-      flashNotice(
-        lang === 'bn'
+    flashNotice(
+      ok
+        ? lang === 'bn'
           ? 'অফিশিয়াল সিভি PDF ডাউনলোড হয়েছে।'
           : 'Official CV PDF downloaded.'
-      );
-    }
+        : lang === 'bn'
+          ? 'সিভি ডাউনলোড ব্লক হলে সিভি প্রিভিউ থেকে Open PDF ব্যবহার করুন।'
+          : 'If blocked, open the CV preview and tap Open PDF.'
+    );
   };
 
   const handleDownloadCard = async () => {
@@ -133,24 +135,28 @@ export function InterviewShowcaseModal({
     setBusyAction('card');
     const ok = await downloadVisitingCardPdf(data, lang);
     setBusyAction(null);
-    if (ok) {
-      flashNotice(
-        lang === 'bn'
+    flashNotice(
+      ok
+        ? lang === 'bn'
           ? 'ডিজিটাল ভিজিটিং কার্ড PDF ডাউনলোড হয়েছে।'
           : 'Digital Visiting Card PDF downloaded.'
-      );
-    }
+        : lang === 'bn'
+          ? 'কার্ড PDF তৈরি করা যায়নি—.VCF বা ভিজিটিং কার্ড সেকশন চেষ্টা করুন।'
+          : 'Could not generate Card PDF—please try .VCF or the Visiting Card section.'
+    );
   };
 
   const handleSaveVCard = () => {
     const ok = downloadVCardFile(data, lang);
-    if (ok) {
-      flashNotice(
-        lang === 'bn'
+    flashNotice(
+      ok
+        ? lang === 'bn'
           ? 'কন্টাক্ট ফাইল (.vcf) ডাউনলোড হয়েছে।'
           : 'Contact card (.vcf) downloaded.'
-      );
-    }
+        : lang === 'bn'
+          ? 'কন্টাক্ট ফাইল ডাউনলোড ব্লক হয়েছে।'
+          : 'Contact file download was blocked by your browser.'
+    );
   };
 
   const handleCopyShareMessage = async () => {

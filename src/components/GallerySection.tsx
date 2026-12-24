@@ -766,8 +766,8 @@ export function GallerySection({ lang, items, videoReel }: GallerySectionProps) 
           </motion.div>
         )}
 
-        {/* Media-First Editorial Bento Grid (Full 1-col Magazine on Mobile, Bento on Desktop) */}
-        <motion.div layout className="mt-6 grid grid-cols-1 gap-4 sm:mt-9 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+        {/* Mobile 2×2 Compact Grid (4 images visible together) / Tablet & Desktop Editorial Bento Grid */}
+        <motion.div layout className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-9 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           <AnimatePresence mode="popLayout">
             {filteredItems.map((item, idx) => {
               const isWide = item.aspect === 'wide' && activeCategory === 'all';
@@ -789,11 +789,11 @@ export function GallerySection({ lang, items, videoReel }: GallerySectionProps) 
                     type="button"
                     onClick={() => setSelectedIndex(idx)}
                     aria-label={`${item.title[lang]} — ${lang === 'bn' ? 'বড় করে দেখুন' : 'Open preview'}`}
-                    className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[#DFD8CA] bg-[#FFFFFF] text-left shadow-xs transition-all duration-300 hover:border-[#9E7322]/60 hover:shadow-[0_20px_44px_-22px_rgba(11,13,18,0.24)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8862D] dark:border-[#242A36] dark:bg-[#0E1117] dark:hover:border-[#D4AF37]/50 dark:hover:shadow-[0_20px_44px_-22px_rgba(0,0,0,0.85)]"
+                    className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-[#DFD8CA] bg-[#FFFFFF] text-left shadow-xs transition-all duration-300 hover:border-[#9E7322]/60 hover:shadow-[0_20px_44px_-22px_rgba(11,13,18,0.24)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8862D] sm:rounded-2xl dark:border-[#242A36] dark:bg-[#0E1117] dark:hover:border-[#D4AF37]/50 dark:hover:shadow-[0_20px_44px_-22px_rgba(0,0,0,0.85)]"
                   >
                     <div
                       className={`relative w-full overflow-hidden bg-[#EFECE3] lg:aspect-auto lg:h-64 2xl:h-72 dark:bg-[#141822] ${
-                        isWide ? 'aspect-[16/10] sm:aspect-[16/9]' : 'aspect-[16/10]'
+                        isWide ? 'aspect-[4/3] sm:aspect-[16/9]' : 'aspect-[4/3] sm:aspect-[16/10]'
                       }`}
                     >
                       {!hasFailed ? (
@@ -813,9 +813,9 @@ export function GallerySection({ lang, items, videoReel }: GallerySectionProps) 
                           }`}
                         />
                       ) : (
-                        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-zinc-200 to-zinc-300 p-4 text-center sm:p-6 dark:from-zinc-800 dark:to-zinc-900">
-                          <ImageIcon className="h-7 w-7 text-zinc-500 sm:h-8 sm:w-8" aria-hidden="true" />
-                          <span className="mt-2 text-xs font-medium text-zinc-700 sm:text-sm dark:text-zinc-200">
+                        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-zinc-200 to-zinc-300 p-3 text-center sm:p-6 dark:from-zinc-800 dark:to-zinc-900">
+                          <ImageIcon className="h-6 w-6 text-zinc-500 sm:h-8 sm:w-8" aria-hidden="true" />
+                          <span className="mt-1.5 line-clamp-2 text-[11px] font-medium text-zinc-700 sm:mt-2 sm:text-sm dark:text-zinc-200">
                             {item.title[lang]}
                           </span>
                         </div>
@@ -828,16 +828,16 @@ export function GallerySection({ lang, items, videoReel }: GallerySectionProps) 
                       />
 
                       {/* Bottom Studio Gradient Scrim with In-Frame Metadata */}
-                      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-4 pb-3 pt-11 text-white sm:gap-3">
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-1.5 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-2.5 pb-2 pt-7 text-white sm:gap-3 sm:px-4 sm:pb-3 sm:pt-11">
                         <div className="min-w-0">
-                          <p className="truncate text-[11px] font-semibold tracking-wide text-[#E5C158] drop-shadow-xs">
+                          <p className="truncate text-[10px] font-semibold tracking-wide text-[#E5C158] drop-shadow-xs sm:text-[11px]">
                             {item.subtitle[lang]}
                           </p>
-                          <p className="mt-0.5 truncate text-[11px] text-zinc-200 drop-shadow-xs">
+                          <p className="mt-0.5 hidden truncate text-[11px] text-zinc-200 drop-shadow-xs sm:block">
                             {item.dateLabel[lang]}
                           </p>
                         </div>
-                        <span className="font-mono-tabular shrink-0 text-[11px] font-medium text-white/85">
+                        <span className="font-mono-tabular shrink-0 text-[10px] font-medium text-white/85 sm:text-[11px]">
                           {String(idx + 1).padStart(2, '0')}
                         </span>
                       </div>
@@ -849,12 +849,12 @@ export function GallerySection({ lang, items, videoReel }: GallerySectionProps) 
                       </div>
                     </div>
 
-                    <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                    <div className="flex flex-1 flex-col justify-between p-2.5 sm:p-5">
                       <div>
-                        <h3 className="font-editorial text-[15px] font-bold leading-snug text-[#111318] transition-colors group-hover:text-[#9E7322] sm:text-base dark:text-[#F6F3EC] dark:group-hover:text-[#E5C158]">
+                        <h3 className="font-editorial line-clamp-2 text-[12px] font-bold leading-snug text-[#111318] transition-colors group-hover:text-[#9E7322] sm:line-clamp-none sm:text-base dark:text-[#F6F3EC] dark:group-hover:text-[#E5C158]">
                           {item.title[lang]}
                         </h3>
-                        <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[#575A63] sm:mt-2 sm:text-sm dark:text-[#B0B4C0]">
+                        <p className="mt-1.5 hidden line-clamp-2 text-[13px] leading-relaxed text-[#575A63] sm:mt-2 sm:block sm:text-sm dark:text-[#B0B4C0]">
                           {item.description[lang]}
                         </p>
                       </div>

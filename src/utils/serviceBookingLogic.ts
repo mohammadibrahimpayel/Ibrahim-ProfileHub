@@ -558,6 +558,17 @@ export const SERVICE_PROOF_PREVIEWS: ServiceProofPreview[] = [
     linkedPackageId: 'pkg-web-business',
   },
   {
+    serviceId: 'srv-app',
+    imageUrl: '/src/assets/images/service_proof_app_dev_1797943297840.jpg',
+    proofBadge: { en: 'Proof · Mobile App UI', bn: 'প্রমাণ · অ্যাপ ডিজাইন ও ডেভ' },
+    proofTitle: {
+      en: 'Mobile App Wireframes, Interactive UI & Affordable Business Prototypes',
+      bn: 'মোবাইল অ্যাপ UI, ওয়্যারফ্রেম ও স্বল্প মূল্যে বিজনেস অ্যাপ প্রোটোটাইপ',
+    },
+    linkedCategory: 'web',
+    linkedPackageId: 'pkg-web-business',
+  },
+  {
     serviceId: 'srv-video',
     imageUrl: '/src/assets/images/work_ref_video_thumbnails_1797248878589.jpg',
     videoUrl: '/assets/media/rni-commercial-edit-sample.mp4',
@@ -1309,7 +1320,7 @@ function loadReceiptEmblemImage(): Promise<HTMLImageElement | null> {
       const emblemUrl = resolvePublicAssetUrl('/assets/brand/md-ibrahim-emblem.png');
       const emblemRes = await Promise.race([
         fetch(emblemUrl, { credentials: 'same-origin' }).catch(() => null),
-        new Promise<null>((resolve) => setTimeout(() => resolve(null), 600)),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 1800)),
       ]);
       if (!emblemRes || !emblemRes.ok) return null;
       const emblemBlob = await emblemRes.blob();
@@ -1324,7 +1335,7 @@ function loadReceiptEmblemImage(): Promise<HTMLImageElement | null> {
           URL.revokeObjectURL(emblemObjectUrl);
           resolve(ok && emblem.naturalWidth > 0 ? emblem : null);
         };
-        const timer = setTimeout(() => finish(false), 500);
+        const timer = setTimeout(() => finish(false), 1200);
         emblem.onload = () => finish(true);
         emblem.onerror = () => finish(false);
         emblem.src = emblemObjectUrl;
@@ -1819,7 +1830,7 @@ export function downloadServiceOrderHtmlFallback(
     const url = URL.createObjectURL(blob);
     const prefix = receipt.paymentStatus === 'received' ? 'Payment_Received_Receipt' : 'Pending_Order_Receipt';
     const ok = triggerBlobUrlDownload(url, `${prefix}_${receipt.orderId}.html`);
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
     return ok;
   } catch {
     return false;
