@@ -22,6 +22,7 @@ import {
   buildWhatsAppUrl,
   CHAT_ASSISTANT_PERSONAS,
   computeInitials,
+  containsIslamicSalam,
   CUSTOMER_CARE_TOPICS,
   detectConversationLanguage,
   escapeXml,
@@ -35,6 +36,7 @@ import {
   getContactEmails,
   getHiringRoleTrackById,
   HIRING_ROLE_TRACKS,
+  isGreetingStart,
   isStaticHostingRuntime,
   isValidPdfBytes,
   LIVE_CHAT_BRAND_NAME,
@@ -48,7 +50,9 @@ import {
   preparePhoneSpeechText,
   resolvePublicAssetUrl,
   selectPreferredBrowserVoice,
+  splitTextIntoSpeechChunks,
   stripMarkdownForSpeech,
+  transliterateBengaliToBanglish,
   validateCallbackPhone,
   validateMeetingForm,
   validateReviewForm,
@@ -1381,4 +1385,81 @@ test('selectPreferredBrowserVoice strictly picks male English and Bengali voices
   assert.equal(localFallbackOverCloudFemale.voice?.name, 'Microsoft Zira Desktop');
   assert.equal(localFallbackOverCloudFemale.isExplicitMale, false);
   assert.equal(localFallbackOverCloudFemale.pitch, 0.62);
+
+  const bnUnderscorePick = selectPreferredBrowserVoice(
+    [{ name: 'Bangla Android Voice', lang: 'bn_BD', localService: false }],
+    'bn'
+  );
+  assert.equal(bnUnderscorePick.lang, 'bn-BD');
+  assert.equal(bnUnderscorePick.pitch, 0.9);
 });
+
+test('splitTextIntoSpeechChunks splits long Bengali replies cleanly without exceeding chunk limit', () => {
+  const longBn =
+    'আসসালামু আলাইকুম, আমি আরিয়ান মাহমুদ। মোঃ ইব্রাহিমের অফিশিয়াল সাপোর্ট ডেস্ক থেকে বলছি। আপনি আমাদের সার্ভিস, প্যাকেজ, বিকাশ বা নগদ অগ্রিম পেমেন্ট, সিভি এবং মিটিং বুকিং সম্পর্কে যেকোনো প্রশ্ন করতে পারেন।';
+  const chunks = splitTextIntoSpeechChunks(longBn, 'bn', 100);
+  assert.ok(chunks.length >= 2);
+  for (const c of chunks) {
+    assert.ok(c.length <= 100, `chunk exceeded limit: ${c.length}`);
+    assert.ok(c.length > 0);
+  }
+  assert.equal(chunks.join(' '), longBn);
+});
+
+test('transliterateBengaliToBanglish converts Bengali greetings and digits with zero leftover Bengali script', () => {
+  const sample = 'আসসালামু আলাইকুম, আমি আরিয়ান মাহমুদ। বিকাশ বা নগদ নম্বর ০১৭৫২৭৩৬৩১১।';
+  const result = transliterateBengaliToBanglish(sample);
+  assert.match(result, /Assalamu Alaikum/i);
+  assert.match(result, /Aryan Mahmud/i);
+  assert.match(result, /bKash/i);
+  assert.match(result, /01752736311/);
+  assert.equal(/[\u0980-\u09FF]/.test(result), false);
+});
+
+test('Bengali joined and spaced Salam variants (including আসসালামুয়ালাইকুম) always receive Wa Alaikum Assalam in chat and voice call', () => {
+  const variants = [
+    'আসসালামুয়ালাইকুম',
+    'আসসালামুয়ালাইকুম',
+    'আসসালামুআলাইকুম',
+    'আসসালামু আলাইকুম',
+    'আস্সালামুয়ালাইকুম',
+    'আসসালামো আলাইকুম',
+    'সালামুয়ালাইকুম',
+    'স্লামালাইকুম',
+    'সালাম',
+    'assalamualaikum',
+    'slm',
+  ];
+
+  for (const v of variants) {
+    assert.equal(containsIslamicSalam(v), true, `containsIslamicSalam failed for: ${v}`);
+    assert.equal(isGreetingStart(v), true, `isGreetingStart failed for: ${v}`);
+  }
+
+  const chatReply = generateInstantSupportReply('আসসালামুয়ালাইকুম', 'bn', DEFAULT_PORTFOLIO_DATA, 'আরিয়ান মাহমুদ');
+  assert.match(chatReply.text, /^ওয়ালাইকুমুস সালাম!/);
+
+  const howAreYouReply = generateInstantSupportReply('আসসালামুয়ালাইকুম কেমন আছেন', 'bn', DEFAULT_PORTFOLIO_DATA, 'আরিয়ান মাহমুদ');
+  assert.match(howAreYouReply.text, /^ওয়ালাইকুমুস সালাম!/);
+
+  const identityReply = generateInstantSupportReply('আসসালামুয়ালাইকুম আপনি কে', 'bn', DEFAULT_PORTFOLIO_DATA, 'আরিয়ান মাহমুদ');
+  assert.match(identityReply.text, /^ওয়ালাইকুমুস সালাম!/);
+
+  const voiceOnlySalam = generateHumanVoiceCallReply('আসসালামুয়ালাইকুম', 'bn', DEFAULT_PORTFOLIO_DATA, 'আরিয়ান মাহমুদ');
+  assert.match(voiceOnlySalam.text, /^ওয়ালাইকুমুস সালাম!/);
+
+  const voiceSalamWithQuestion = generateHumanVoiceCallReply(
+    'আসসালামুয়ালাইকুম আপনার সার্ভিস কি কি',
+    'bn',
+    DEFAULT_PORTFOLIO_DATA,
+    'আরিয়ান মাহমুদ'
+  );
+  assert.match(voiceSalamWithQuestion.text, /^ওয়ালাইকুমুস সালাম!/);
+
+  const switchGreetingBn = buildCallLanguageSwitchedMessage('bn', 'আরিয়ান মাহমুদ');
+  assert.match(switchGreetingBn, /^আসসালামু আলাইকুম!/);
+
+  assert.equal(transliterateBengaliToBanglish('আসসালামুয়ালাইকুম'), 'Assalamu Alaikum');
+});
+
+

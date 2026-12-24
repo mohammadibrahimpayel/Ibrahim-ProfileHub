@@ -46,7 +46,9 @@ import {
   preparePhoneSpeechText,
   resolvePublicAssetUrl,
   selectPreferredBrowserVoice,
+  splitTextIntoSpeechChunks,
   stripMarkdownForSpeech,
+  transliterateBengaliToBanglish,
   type ChatActionLink,
   type ChatAssistantPersona,
   type ChatInlineSegment,
@@ -287,6 +289,9 @@ export function LiveChatWidget({
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
   const cachedVoicesRef = useRef<SpeechSynthesisVoice[]>([]);
+  const speechUnlockedRef = useRef(false);
+  const speechKeepAliveRef = useRef<number | null>(null);
+  const speechWatchdogRef = useRef<number | null>(null);
 
   useEffect(() => {
     callActiveRef.current = callActive;
@@ -475,6 +480,17 @@ export function LiveChatWidget({
         // Ignore gesture unlock errors
       }
     }
+    if (!speechUnlockedRef.current && typeof window.speechSynthesis !== 'undefined') {
+      try {
+        const primer = new SpeechSynthesisUtterance('');
+        primer.volume = 0;
+        primer.rate = 1;
+        window.speechSynthesis.speak(primer);
+        speechUnlockedRef.current = true;
+      } catch {
+        // Ignore speechSynthesis primer errors
+      }
+    }
     return unlockedAudioRef.current;
   };
 
@@ -485,6 +501,14 @@ export function LiveChatWidget({
     if (speechTimeoutRef.current) {
       window.clearTimeout(speechTimeoutRef.current);
       speechTimeoutRef.current = null;
+    }
+    if (speechKeepAliveRef.current) {
+      window.clearInterval(speechKeepAliveRef.current);
+      speechKeepAliveRef.current = null;
+    }
+    if (speechWatchdogRef.current) {
+      window.clearTimeout(speechWatchdogRef.current);
+      speechWatchdogRef.current = null;
     }
     for (const src of activePcmSourcesRef.current) {
       try {
@@ -883,67 +907,262 @@ export function LiveChatWidget({
       return;
     }
 
+    const clearSpeechTimers = () => {
+      if (speechTimeoutRef.current) {
+        window.clearTimeout(speechTimeoutRef.current);
+        speechTimeoutRef.current = null;
+      }
+      if (speechKeepAliveRef.current) {
+        window.clearInterval(speechKeepAliveRef.current);
+        speechKeepAliveRef.current = null;
+      }
+      if (speechWatchdogRef.current) {
+        window.clearTimeout(speechWatchdogRef.current);
+        speechWatchdogRef.current = null;
+      }
+    };
+
+    const runSeq = ttsSeqRef.current;
+    const isStale = () =>
+      runSeq !== ttsSeqRef.current ||
+      (!allowOutsideCall && !callActiveRef.current) ||
+      speakerMutedRef.current;
+
+    const findExplicitBnVoice = (voices: SpeechSynthesisVoice[], locale: 'bn-bd' | 'bn-in') =>
+      voices.find((v) => (v.lang || '').toLowerCase().replace(/_/g, '-') === locale) || null;
+
     const executeSpeak = (voices: SpeechSynthesisVoice[]) => {
-      if ((!allowOutsideCall && !callActiveRef.current) || speakerMutedRef.current) {
+      if (isStale()) {
         notifyDone();
         return;
       }
       try {
-        window.speechSynthesis.cancel();
+        const shouldCancel =
+          Boolean(window.speechSynthesis.speaking) || Boolean(window.speechSynthesis.pending);
+        if (shouldCancel) {
+          window.speechSynthesis.cancel();
+        }
         window.speechSynthesis.resume?.();
 
         const voicePick = selectPreferredBrowserVoice(voices, targetLang);
+        const enVoicePick =
+          targetLang === 'bn' ? selectPreferredBrowserVoice(voices, 'en') : voicePick;
 
-        // Only warn if voices loaded and truly zero Bengali voice exists; still attempt bn-BD utterance so mobile OS TTS engines can resolve it
-        if (targetLang === 'bn' && voices.length > 0 && !voicePick.voice && !allowOutsideCall) {
-          setCallMicHint(
-            'ডিভাইসে বাংলা ভয়েস প্যাক না থাকলে সিস্টেম সেটিংস থেকে Bengali (Bangladesh) ডাউনলোড করুন।'
-          );
-        }
+        type SpeakStage = 'primary' | 'bn-in' | 'banglish';
+        const hasNativeBnVoice = targetLang === 'bn' && Boolean(voicePick.voice);
+        let stage: SpeakStage = 'primary';
+        let activeChunks = splitTextIntoSpeechChunks(spokenText, targetLang);
+        let chunkIdx = 0;
+        let finishedAll = false;
 
-        const utterance = new SpeechSynthesisUtterance(spokenText);
-        // CRITICAL: Match utterance.lang to the selected voice's lang so browsers never ignore
-        // an en-GB / en-IN male voice (e.g. Google UK English Male) and fall back to female en-US.
-        utterance.lang = voicePick.lang;
-
-        if (voicePick.voice) {
-          utterance.voice = voicePick.voice;
-        }
-
-        utterance.rate = voicePick.rate;
-        utterance.pitch = voicePick.pitch;
-
-        let resolved = false;
-        const done = () => {
-          if (resolved) return;
-          resolved = true;
-          if (speechTimeoutRef.current) {
-            window.clearTimeout(speechTimeoutRef.current);
-            speechTimeoutRef.current = null;
-          }
+        const finishAll = () => {
+          if (finishedAll) return;
+          finishedAll = true;
+          clearSpeechTimers();
           notifyDone();
         };
 
-        utterance.onend = done;
-        utterance.onerror = done;
-
-        const estimatedMs = Math.min(Math.max(spokenText.length * 80, 2600), 16000);
-        speechTimeoutRef.current = window.setTimeout(done, estimatedMs);
-
-        // Chrome/Android silently drops utterances called synchronously right after cancel()
-        window.setTimeout(() => {
-          if ((!allowOutsideCall && !callActiveRef.current) || speakerMutedRef.current) {
-            done();
+        const speakStageFromStart = (nextStage: SpeakStage) => {
+          if (finishedAll || isStale()) {
+            finishAll();
             return;
           }
+          clearSpeechTimers();
+          stage = nextStage;
+          chunkIdx = 0;
+
+          if (stage === 'banglish') {
+            const banglish = transliterateBengaliToBanglish(spokenText);
+            if (!banglish) {
+              finishAll();
+              return;
+            }
+            if (!allowOutsideCall) {
+              setCallMicHint(
+                'ডিভাইসে বাংলা ভয়েস প্যাক না থাকায় সহজ উচ্চারণে শোনানো হচ্ছে। Native বাংলা কণ্ঠ পেতে সেটিংস থেকে Bengali (Bangladesh) ডাউনলোড করুন।'
+              );
+            }
+            activeChunks = splitTextIntoSpeechChunks(banglish, 'en');
+          } else {
+            activeChunks = splitTextIntoSpeechChunks(spokenText, targetLang);
+          }
+
+          try {
+            if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+              window.speechSynthesis.cancel();
+            }
+          } catch {
+            // Ignore cancel errors
+          }
+          window.setTimeout(() => speakCurrentChunk(), 80);
+        };
+
+        const speakCurrentChunk = () => {
+          if (finishedAll || isStale()) {
+            finishAll();
+            return;
+          }
+          if (chunkIdx >= activeChunks.length) {
+            finishAll();
+            return;
+          }
+
+          const chunkText = activeChunks[chunkIdx];
+          const utterance = new SpeechSynthesisUtterance(chunkText);
+
+          const safeAssignVoice = (v: SpeechSynthesisVoice | null) => {
+            if (!v) return;
+            try {
+              utterance.voice = v;
+            } catch {
+              // Some WebViews throw on stale SpeechSynthesisVoice references; utterance.lang still guides TTS
+            }
+          };
+
+          if (stage === 'banglish') {
+            utterance.lang = enVoicePick.lang;
+            safeAssignVoice(enVoicePick.voice);
+            utterance.rate = enVoicePick.rate;
+            utterance.pitch = enVoicePick.pitch;
+          } else if (stage === 'bn-in') {
+            const bnInVoice = findExplicitBnVoice(voices, 'bn-in');
+            utterance.lang = 'bn-IN';
+            safeAssignVoice(bnInVoice);
+            utterance.rate = voicePick.rate;
+            utterance.pitch = bnInVoice ? voicePick.pitch : 0.92;
+          } else {
+            utterance.lang = voicePick.lang;
+            safeAssignVoice(voicePick.voice);
+            utterance.rate = voicePick.rate;
+            utterance.pitch = voicePick.voice ? voicePick.pitch : targetLang === 'bn' ? 0.92 : voicePick.pitch;
+          }
+
+          let chunkSettled = false;
+          let started = false;
+
+          const clearChunkTimers = () => {
+            if (speechTimeoutRef.current) {
+              window.clearTimeout(speechTimeoutRef.current);
+              speechTimeoutRef.current = null;
+            }
+            if (speechWatchdogRef.current) {
+              window.clearTimeout(speechWatchdogRef.current);
+              speechWatchdogRef.current = null;
+            }
+          };
+
+          const advanceToNextChunk = () => {
+            if (chunkSettled || finishedAll) return;
+            chunkSettled = true;
+            clearChunkTimers();
+            if (isStale()) {
+              finishAll();
+              return;
+            }
+            chunkIdx += 1;
+            if (chunkIdx >= activeChunks.length) {
+              finishAll();
+            } else {
+              window.setTimeout(speakCurrentChunk, 40);
+            }
+          };
+
+          const tryFallbackOrAdvance = (errCode?: string) => {
+            if (chunkSettled || finishedAll) return;
+            chunkSettled = true;
+            clearChunkTimers();
+            if (isStale()) {
+              finishAll();
+              return;
+            }
+            if (errCode === 'canceled' || errCode === 'interrupted') {
+              finishAll();
+              return;
+            }
+            if (targetLang === 'bn' && !started && chunkIdx === 0) {
+              if (stage === 'primary') {
+                if (voicePick.lang.toLowerCase() !== 'bn-in') {
+                  speakStageFromStart('bn-in');
+                  return;
+                }
+                speakStageFromStart('banglish');
+                return;
+              }
+              if (stage === 'bn-in') {
+                speakStageFromStart('banglish');
+                return;
+              }
+            }
+            advanceToNextChunk();
+          };
+
+          utterance.onstart = () => {
+            started = true;
+            if (speechWatchdogRef.current) {
+              window.clearTimeout(speechWatchdogRef.current);
+              speechWatchdogRef.current = null;
+            }
+          };
+          utterance.onend = () => {
+            if (!started && targetLang === 'bn' && chunkIdx === 0 && !hasNativeBnVoice) {
+              tryFallbackOrAdvance('silent-end');
+              return;
+            }
+            advanceToNextChunk();
+          };
+          utterance.onerror = (ev) => {
+            const errName = (ev as { error?: string } | undefined)?.error;
+            tryFallbackOrAdvance(errName);
+          };
+
+          // Watchdog: if Bengali speech fails to start quickly (missing OS voice pack), try bn-IN then phonetic Banglish
+          if (targetLang === 'bn' && chunkIdx === 0 && stage !== 'banglish') {
+            const watchdogMs = hasNativeBnVoice ? 2400 : 1400;
+            speechWatchdogRef.current = window.setTimeout(() => {
+              if (!started && !chunkSettled && !finishedAll && !isStale()) {
+                tryFallbackOrAdvance('start-timeout');
+              }
+            }, watchdogMs);
+          }
+
+          const estimatedMs = Math.min(Math.max(chunkText.length * 105, 3200), 16000);
+          speechTimeoutRef.current = window.setTimeout(() => {
+            advanceToNextChunk();
+          }, estimatedMs);
+
           try {
             window.speechSynthesis.resume?.();
             window.speechSynthesis.speak(utterance);
           } catch {
-            done();
+            tryFallbackOrAdvance('speak-throw');
           }
-        }, 60);
+        };
+
+        // Chrome desktop keep-alive so utterances never stall mid-sentence in paused state
+        if (speechKeepAliveRef.current) {
+          window.clearInterval(speechKeepAliveRef.current);
+        }
+        speechKeepAliveRef.current = window.setInterval(() => {
+          if (finishedAll || isStale()) {
+            clearSpeechTimers();
+            return;
+          }
+          try {
+            if (window.speechSynthesis.paused) {
+              window.speechSynthesis.resume?.();
+            }
+          } catch {
+            // Ignore resume errors
+          }
+        }, 4000);
+
+        if (shouldCancel) {
+          window.setTimeout(speakCurrentChunk, 90);
+        } else {
+          speakCurrentChunk();
+        }
       } catch {
+        clearSpeechTimers();
         notifyDone();
       }
     };
@@ -973,6 +1192,7 @@ export function LiveChatWidget({
       window.speechSynthesis.addEventListener?.('voiceschanged', finishWait);
       window.setTimeout(finishWait, 1800);
     } catch {
+      clearSpeechTimers();
       notifyDone();
     }
   };

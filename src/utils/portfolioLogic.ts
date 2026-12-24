@@ -221,20 +221,361 @@ export function selectPreferredBrowserVoice<T extends BrowserVoiceCandidate>(
   const preferred = explicitMales[0] ?? nonFemales[0] ?? remaining[0] ?? null;
   const matchedExplicitMale = Boolean(preferred && isMale(preferred));
 
+  const normalizedLang = (
+    preferred?.lang || (targetLang === 'bn' ? 'bn-BD' : 'en-GB')
+  ).replace(/_/g, '-');
+  const isRemoteBnVoice =
+    targetLang === 'bn' && Boolean(preferred) && preferred?.localService === false;
+
   return {
     voice: preferred,
-    lang: preferred?.lang || (targetLang === 'bn' ? 'bn-BD' : 'en-GB'),
+    lang: normalizedLang,
     isExplicitMale: matchedExplicitMale,
     rate:
       targetLang === 'bn'
         ? matchedExplicitMale
           ? 0.94
-          : 0.92
+          : 0.93
         : matchedExplicitMale
           ? 0.98
           : 0.93,
-    pitch: matchedExplicitMale ? 0.92 : targetLang === 'bn' ? 0.72 : 0.62,
+    pitch: matchedExplicitMale
+      ? 0.92
+      : targetLang === 'bn'
+        ? isRemoteBnVoice
+          ? 0.9
+          : 0.78
+        : 0.62,
   };
+}
+
+export function splitTextIntoSpeechChunks(
+  text: string,
+  targetLang: Language,
+  maxChars?: number
+): string[] {
+  const cleaned = text.replace(/\s+/g, ' ').trim();
+  if (!cleaned) return [];
+  const limit = maxChars ?? (targetLang === 'bn' ? 115 : 180);
+  if (cleaned.length <= limit) return [cleaned];
+
+  const sentences = cleaned
+    .split(/(?<=[।.!?;:])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const chunks: string[] = [];
+  let current = '';
+
+  const pushOversized = (part: string) => {
+    const subParts = part
+      .split(/(?<=[,،—–])\s+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    for (const sub of subParts) {
+      if (sub.length <= limit) {
+        if (!current) {
+          current = sub;
+        } else if (current.length + 1 + sub.length <= limit) {
+          current = `${current} ${sub}`;
+        } else {
+          chunks.push(current);
+          current = sub;
+        }
+      } else {
+        const words = sub.split(/\s+/).filter(Boolean);
+        for (const w of words) {
+          if (!current) {
+            current = w;
+          } else if (current.length + 1 + w.length <= limit) {
+            current = `${current} ${w}`;
+          } else {
+            chunks.push(current);
+            current = w;
+          }
+        }
+      }
+    }
+  };
+
+  for (const s of sentences) {
+    if (s.length <= limit) {
+      if (!current) {
+        current = s;
+      } else if (current.length + 1 + s.length <= limit) {
+        current = `${current} ${s}`;
+      } else {
+        chunks.push(current);
+        current = s;
+      }
+    } else {
+      pushOversized(s);
+    }
+  }
+
+  if (current) chunks.push(current);
+  return chunks.length > 0 ? chunks : [cleaned];
+}
+
+const BN_PHONETIC_WORDS: Array<[RegExp, string]> = [
+  [
+    /ওয়?া\s*আলাইকুম\s*আসসালাম|ওয়?ালাইকুমুস\s*সালাম|ওয়?া\s*আলাইকুমুস\s*সালাম|ওয়ালাইকুম\s*সালাম/g,
+    'Wa Alaikum Assalam',
+  ],
+  [
+    /(?:আসসালামু|আস্সালামু|আসসালামো|আসালামু|অ্যাসসালামু|সালামু)\s*(?:য়?া|আ)লাইকুম|স্লামালাইকুম|সালামালাইকুম/g,
+    'Assalamu Alaikum',
+  ],
+  [/সালাম/g, 'Salam'],
+  [/ইব্রাহিমের/g, 'Ibrahimer'],
+  [/ইব্রাহিম/g, 'Ibrahim'],
+  [/মোহাম্মদ|মোঃ/g, 'Mohammad'],
+  [/আরিয়ান/g, 'Aryan'],
+  [/মাহমুদ/g, 'Mahmud'],
+  [/তাহমিদ/g, 'Tahmid'],
+  [/হাসান/g, 'Hasan'],
+  [/রায়ান/g, 'Rayan'],
+  [/চৌধুরী/g, 'Chowdhury'],
+  [/প্রোফাইলহাব/g, 'ProfileHub'],
+  [/গ্রাফিক্স/g, 'Graphics'],
+  [/গ্রাফিক/g, 'graphic'],
+  [/ডিজাইন/g, 'design'],
+  [/ওয়েবসাইট/g, 'website'],
+  [/বিজনেস/g, 'business'],
+  [/প্রোমোশনাল/g, 'promotional'],
+  [/এডিটিং/g, 'editing'],
+  [/ভিডিও/g, 'video'],
+  [/নিশ্চয়ই/g, 'nishchoi'],
+  [/কাজটি/g, 'kajti'],
+  [/কোন/g, 'kon'],
+  [/চট্টগ্রাম/g, 'Chattogram'],
+  [/হালিশহর/g, 'Halishahar'],
+  [/ধন্যবাদ/g, 'dhonnobad'],
+  [/স্বাগতম/g, 'shagotom'],
+  [/অবশ্যই/g, 'oboshshoi'],
+  [/ইনশাআল্লাহ/g, 'Inshallah'],
+  [/আলহামদুলিল্লাহ/g, 'Alhamdulillah'],
+  [/মাশাআল্লাহ/g, 'Mashallah'],
+  [/আপনাকে/g, 'apnake'],
+  [/আপনার/g, 'apnar'],
+  [/আপনি/g, 'apni'],
+  [/আমাদের/g, 'amader'],
+  [/আমরা/g, 'amra'],
+  [/আমি/g, 'ami'],
+  [/কীভাবে|কিভাবে/g, 'kibhabe'],
+  [/সহযোগিতা/g, 'shohojogita'],
+  [/সাহায্য/g, 'shahajjo'],
+  [/যোগাযোগ/g, 'jogajog'],
+  [/হোয়াটসঅ্যাপে/g, 'WhatsApp-e'],
+  [/হোয়াটসঅ্যাপ/g, 'WhatsApp'],
+  [/ইমেইল/g, 'email'],
+  [/নম্বর|নাম্বার/g, 'number'],
+  [/ফোন/g, 'phone'],
+  [/প্যাকেজ/g, 'package'],
+  [/সার্ভিস/g, 'service'],
+  [/অর্ডার/g, 'order'],
+  [/পেমেন্ট/g, 'payment'],
+  [/অগ্রিম/g, 'ogrim'],
+  [/বিকাশ/g, 'bKash'],
+  [/নগদ/g, 'Nagad'],
+  [/মিটিং/g, 'meeting'],
+  [/সিভি/g, 'CV'],
+  [/পোর্টফোলিও/g, 'portfolio'],
+  [/ডাউনলোড/g, 'download'],
+  [/বিস্তারিত/g, 'bistarito'],
+  [/সরাসরি/g, 'shorashori'],
+  [/জানতে/g, 'jante'],
+  [/জানান/g, 'janan'],
+  [/পারেন/g, 'paren'],
+  [/পারি/g, 'pari'],
+  [/পারব/g, 'parbo'],
+  [/অ্যাসিস্ট্যান্ট/g, 'assistant'],
+  [/প্রতিনিধি/g, 'protinidhi'],
+  [/যেকোনো/g, 'jekono'],
+  [/প্রয়োজনেই/g, 'proyojonei'],
+  [/প্রয়োজনে/g, 'proyojone'],
+  [/বলতে/g, 'bolte'],
+  [/আজ/g, 'aj'],
+  [/বলুন/g, 'bolun'],
+  [/বলছি/g, 'bolchi'],
+  [/আছেন/g, 'achen'],
+  [/আছি/g, 'achi'],
+  [/আছে/g, 'ache'],
+  [/কেমন/g, 'kemon'],
+  [/ভালো/g, 'bhalo'],
+  [/করে/g, 'kore'],
+  [/করুন/g, 'korun'],
+  [/করতে/g, 'korte'],
+  [/চান/g, 'chan'],
+  [/চাইলে/g, 'chaile'],
+  [/চাই/g, 'chai'],
+  [/জন্য/g, 'jonno'],
+  [/সাথে/g, 'shathe'],
+  [/নিয়ে/g, 'niye'],
+  [/থেকে/g, 'theke'],
+  [/দিয়ে/g, 'diye'],
+  [/হবে/g, 'hobe'],
+  [/হয়েছে/g, 'hoyeche'],
+  [/যাবে/g, 'jabe'],
+  [/খুব/g, 'khub'],
+  [/এখনই/g, 'ekhoni'],
+  [/এখন/g, 'ekhon'],
+  [/একটু/g, 'ektu'],
+  [/সব/g, 'shob'],
+  [/কাজ/g, 'kaj'],
+  [/সমস্যা/g, 'shomossha'],
+  [/প্রশ্ন/g, 'proshno'],
+  [/উত্তর/g, 'uttor'],
+  [/ধরনের/g, 'dhoroner'],
+  [/ঘণ্টা/g, 'ghonta'],
+  [/চব্বিশ/g, 'chobbish'],
+  [/টাকা/g, 'taka'],
+  [/এবং/g, 'ebong'],
+  [/অথবা/g, 'othoba'],
+  [/কিন্তু/g, 'kintu'],
+  [/তাহলে/g, 'tahole'],
+  [/হ্যাঁ/g, 'hya'],
+  [/না/g, 'na'],
+];
+
+const BN_DIGITS: Record<string, string> = {
+  '০': '0',
+  '১': '1',
+  '২': '2',
+  '৩': '3',
+  '৪': '4',
+  '৫': '5',
+  '৬': '6',
+  '৭': '7',
+  '৮': '8',
+  '৯': '9',
+};
+
+const BN_INDEP_VOWELS: Record<string, string> = {
+  অ: 'o',
+  আ: 'a',
+  ই: 'i',
+  ঈ: 'i',
+  উ: 'u',
+  ঊ: 'u',
+  ঋ: 'ri',
+  এ: 'e',
+  ঐ: 'oi',
+  ও: 'o',
+  ঔ: 'ou',
+};
+
+const BN_CONSONANTS: Record<string, string> = {
+  ক: 'k',
+  খ: 'kh',
+  গ: 'g',
+  ঘ: 'gh',
+  ঙ: 'ng',
+  চ: 'ch',
+  ছ: 'chh',
+  জ: 'j',
+  ঝ: 'jh',
+  ঞ: 'n',
+  ট: 't',
+  ঠ: 'th',
+  ড: 'd',
+  ঢ: 'dh',
+  ণ: 'n',
+  ত: 't',
+  থ: 'th',
+  দ: 'd',
+  ধ: 'dh',
+  ন: 'n',
+  প: 'p',
+  ফ: 'f',
+  ব: 'b',
+  ভ: 'bh',
+  ম: 'm',
+  য: 'j',
+  র: 'r',
+  ল: 'l',
+  শ: 'sh',
+  ষ: 'sh',
+  স: 's',
+  হ: 'h',
+  ড়: 'r',
+  ঢ়: 'rh',
+  য়: 'y',
+  ৎ: 't',
+  ড়: 'r',
+  ঢ়: 'rh',
+  য়: 'y',
+};
+
+const BN_KAR: Record<string, string> = {
+  'া': 'a',
+  'ি': 'i',
+  'ী': 'i',
+  'ু': 'u',
+  'ূ': 'u',
+  'ৃ': 'ri',
+  'ে': 'e',
+  'ৈ': 'oi',
+  'ো': 'o',
+  'ৌ': 'ou',
+};
+
+export function transliterateBengaliToBanglish(text: string): string {
+  if (!text) return '';
+  let out = normalizeBanglaUnicode(text).replace(/।/g, '. ').replace(/৳/g, 'taka ');
+  out = out.replace(/[০-৯]/g, (d) => BN_DIGITS[d] ?? d);
+
+  for (const [re, replacement] of BN_PHONETIC_WORDS) {
+    out = out.replace(re, replacement);
+  }
+
+  // Remaining Bengali script fallback transliteration
+  let result = '';
+  for (let i = 0; i < out.length; i += 1) {
+    const ch = out[i];
+    const next = out[i + 1];
+
+    if (BN_INDEP_VOWELS[ch]) {
+      result += BN_INDEP_VOWELS[ch];
+      continue;
+    }
+    if (BN_CONSONANTS[ch]) {
+      result += BN_CONSONANTS[ch];
+      if (next === '্') {
+        i += 1; // skip hasanta (conjunct)
+      } else if (next && BN_KAR[next]) {
+        result += BN_KAR[next];
+        i += 1;
+      } else if (next && BN_CONSONANTS[next]) {
+        result += 'o';
+      }
+      continue;
+    }
+    if (BN_KAR[ch]) {
+      result += BN_KAR[ch];
+      continue;
+    }
+    if (ch === 'ং') {
+      result += 'ng';
+      continue;
+    }
+    if (ch === 'ঃ') {
+      result += 'h';
+      continue;
+    }
+    if (ch === 'ঁ' || ch === '্' || ch === '়') {
+      continue;
+    }
+    if (ch >= '\u0980' && ch <= '\u09FF') {
+      continue;
+    }
+    result += ch;
+  }
+
+  return result
+    .replace(/\s+([.,!?;:])/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
 }
 
 export const CHAT_ASSISTANT_PERSONAS: ChatAssistantPersona[] = [
@@ -419,8 +760,8 @@ export function buildCallLanguageSwitchedMessage(
   const safeName =
     assistantName.trim() || CHAT_ASSISTANT_PERSONAS[0].name[lang];
   return lang === 'bn'
-    ? `নিশ্চয়ই, এখন বাংলায় কথা বলছি। আমি ${safeName}—বলুন, কোন বিষয়ে জানতে চান?`
-    : `Of course, let's switch to English. I'm ${safeName}—go ahead, how can I help?`;
+    ? `আসসালামু আলাইকুম! নিশ্চয়ই, এখন বাংলায় কথা বলছি। আমি ${safeName}—বলুন, কোন বিষয়ে জানতে চান?`
+    : `Assalamu Alaikum! Of course, let's switch to English. I'm ${safeName}—go ahead, how can I help?`;
 }
 
 /**
@@ -434,6 +775,24 @@ export function normalizeBanglaUnicode(text: string): string {
     .replace(/\u09DC/g, '\u09A1\u09BC')
     .replace(/\u09DD/g, '\u09A2\u09BC')
     .replace(/[\u200B-\u200D\uFEFF]/g, '');
+}
+
+const ISLAMIC_SALAM_RE =
+  /(?:as+[\s-]*s?alam[uo]?[\s-]*(?:a|wa)?l(?:ai|ay|ei|a|i)k[uo]m|salam[uo]?[\s-]*(?:a|wa)?l(?:ai|ay|ei|a|i)k[uo]m|walaikum[\s-]*(?:as+)?salam|wa[\s-]*alaikum[\s-]*(?:as+)?salam|\bsala+m\b|\bassala+m\b|\bslm\b|\baslm\b|\bslam\b|আস(?:্?স)*[\s-]*ালাম[ুো]?\s*(?:য়?া|আ)?লাইকুম|আসালাম[ুো]?\s*(?:য়?া|আ)?লাইকুম|অ্যাস[\s-]*সালাম[ুো]?\s*(?:য়?া|আ)?লাইকুম|সালাম[ুো]?\s*(?:য়?া|আ)লাইকুম|স্লামালাইকুম|সালামালাইকুম|ওয়?া\s*আলাইকুম[\s-]*(?:আস)?সালাম|ওয়?ালাইকুমু?স?[\s-]*সালাম|আস(?:্?স)*[\s-]*ালাম|আসালাম|সালাম|সলাম)/i;
+
+const GREETING_START_RE =
+  /^(?:hi|hello|hey|good\s*(?:morning|afternoon|evening)|হ্যালো|হেলো|হাই|ওহে|নমস্কার|আদাব)(?=$|\s|[!,.?।])|^(?:as+[\s-]*s?alam[uo]?[\s-]*(?:a|wa)?l(?:ai|ay|ei|a|i)k[uo]m|salam[uo]?[\s-]*(?:a|wa)?l(?:ai|ay|ei|a|i)k[uo]m|walaikum[\s-]*(?:as+)?salam|wa[\s-]*alaikum[\s-]*(?:as+)?salam|sala+m|assala+m|slm|aslm|slam|আস(?:্?স)*[\s-]*ালাম[ুো]?\s*(?:য়?া|আ)?লাইকুম|আসালাম[ুো]?\s*(?:য়?া|আ)?লাইকুম|অ্যাস[\s-]*সালাম[ুো]?\s*(?:য়?া|আ)?লাইকুম|সালাম[ুো]?\s*(?:য়?া|আ)লাইকুম|স্লামালাইকুম|সালামালাইকুম|ওয়?া\s*আলাইকুম[\s-]*(?:আস)?সালাম|ওয়?ালাইকুমু?স?[\s-]*সালাম|আস(?:্?স)*[\s-]*ালাম|আসালাম|সালাম|সলাম)/i;
+
+export function containsIslamicSalam(text: string): boolean {
+  const normalized = normalizeBanglaUnicode(text || '').trim();
+  if (!normalized) return false;
+  return ISLAMIC_SALAM_RE.test(normalized);
+}
+
+export function isGreetingStart(text: string): boolean {
+  const normalized = normalizeBanglaUnicode(text || '').trim();
+  if (!normalized) return false;
+  return GREETING_START_RE.test(normalized);
 }
 
 export function formatCallDuration(totalSeconds: number): string {
@@ -2323,7 +2682,11 @@ export function detectConversationLanguage(
 
   const lower = trimmed.toLowerCase();
   // Pure Latin-script Salam respects the active UI language (BN stays BN, EN stays EN)
-  if (/^(assalamu\s*alaikum|as-?salamu\s*alaykum|salam|salaam|walaikum\s*assalam|wa\s*alaikum\s*assalam)[!,.?\s]*$/i.test(lower)) {
+  if (
+    /^(?:as+[\s-]*s?alam[uo]?[\s-]*(?:a|wa)?l(?:ai|ay|ei|a|i)k[uo]m|salam[uo]?[\s-]*(?:a|wa)?l(?:ai|ay|ei|a|i)k[uo]m|walaikum[\s-]*(?:as+)?salam|wa[\s-]*alaikum[\s-]*(?:as+)?salam|sala+m|assala+m|slm|aslm|slam)[!,.?\s]*$/i.test(
+      lower
+    )
+  ) {
     return fallbackLang;
   }
 
@@ -2385,11 +2748,8 @@ export function generateInstantSupportReply(
     /(how are you|how's it going|what's up|কেমন আছেন|কি অবস্থা|কী অবস্থা|কেমন আছ|kemon achen|kemon acchen|kemon acho)/i.test(
       q
     );
-  const isGreeting =
-    /^(hi|hello|hey|salam|assalam|assalamu|good\s*(morning|afternoon|evening)|হ্যালো|হাই|সালাম|আসসালামু|ওহে)(?=$|\s|[!,.?।])/i.test(
-      q.trim()
-    );
-  const userSaidSalam = /salam|assalam|সালাম|আসসালামু/i.test(q);
+  const isGreeting = isGreetingStart(q.trim());
+  const userSaidSalam = containsIslamicSalam(q);
   const isUrgent =
     /urgent|emergency|asap|right\s*now|immediately|জরুরি|জরুরী|অর্জেন্ট|এখনই|তাড়াতাড়ি/.test(
       q
@@ -2554,12 +2914,17 @@ export function generateInstantSupportReply(
     isContact;
 
   if (isIdentityQuestion && !hasSubstantiveTopic) {
+    const salamLead = userSaidSalam
+      ? replyLang === 'bn'
+        ? 'ওয়ালাইকুমুস সালাম! '
+        : 'Wa Alaikum Assalam! '
+      : '';
     return {
       directMatch: true,
       text:
         replyLang === 'bn'
-          ? `আমি মোহাম্মদ ইব্রাহিমের অ্যাসিস্ট্যান্ট **${resolvedAssistant}** বলছি। ইব্রাহিমের প্রোফাইল, সার্ভিস, রেট, সিভি কিংবা Zoom ও অফলাইন মিটিং—যেকোনো বিষয়ে আমি আপনাকে সরাসরি সাহায্য করতে পারি।`
-          : `I am **${resolvedAssistant}**, Assistant to Mohammad Ibrahim. I'm right here to help with Ibrahim's profile, services, rates, CV, or Zoom & in-person meetings.`,
+          ? `${salamLead}আমি মোহাম্মদ ইব্রাহিমের অ্যাসিস্ট্যান্ট **${resolvedAssistant}** বলছি। ইব্রাহিমের প্রোফাইল, সার্ভিস, রেট, সিভি কিংবা Zoom ও অফলাইন মিটিং—যেকোনো বিষয়ে আমি আপনাকে সরাসরি সাহায্য করতে পারি।`
+          : `${salamLead}I am **${resolvedAssistant}**, Assistant to Mohammad Ibrahim. I'm right here to help with Ibrahim's profile, services, rates, CV, or Zoom & in-person meetings.`,
       actions: [
         {
           label: replyLang === 'bn' ? 'সিভি দেখুন' : 'View Official CV',
@@ -2575,12 +2940,17 @@ export function generateInstantSupportReply(
   }
 
   if (isHowAreYou && !hasSubstantiveTopic) {
+    const salamLead = userSaidSalam
+      ? replyLang === 'bn'
+        ? 'ওয়ালাইকুমুস সালাম! '
+        : 'Wa Alaikum Assalam! '
+      : '';
     return {
       directMatch: true,
       text:
         replyLang === 'bn'
-          ? `আলহামদুলিল্লাহ, খুব ভালো আছি! আমি **${resolvedAssistant}** বলছি। আপনি কেমন আছেন? ইব্রাহিমের প্রজেক্ট, সার্ভিস, সিভি কিংবা Zoom/অফলাইন মিটিং—কোন বিষয়ে সাহায্য করতে পারি?`
-          : `Doing great, thank you for asking! I am **${resolvedAssistant}**. How can I help you today—would you like to review the CV, explore services, or invite Ibrahim for a Zoom/offline meeting?`,
+          ? `${salamLead}আলহামদুলিল্লাহ, খুব ভালো আছি! আমি **${resolvedAssistant}** বলছি। আপনি কেমন আছেন? ইব্রাহিমের প্রজেক্ট, সার্ভিস, সিভি কিংবা Zoom/অফলাইন মিটিং—কোন বিষয়ে সাহায্য করতে পারি?`
+          : `${salamLead}Doing great, thank you for asking! I am **${resolvedAssistant}**. How can I help you today—would you like to review the CV, explore services, or invite Ibrahim for a Zoom/offline meeting?`,
       actions: [
         {
           label: replyLang === 'bn' ? 'সিভি দেখুন' : 'View Official CV',
@@ -3562,6 +3932,18 @@ export function generateHumanVoiceCallReply(
         : `You can call our 24/7 hotline at 09611 525 249, or message directly on WhatsApp at 01752 736 311 anytime.`;
   } else {
     naturalText = formatReplyForHumanVoice(baseReply.text, replyLang);
+  }
+
+  const userSaidSalam = containsIslamicSalam(normalizedQuery);
+  const alreadyStartsWithSalamReply =
+    /^(?:ওয়ালাইকুমুস সালাম|Wa Alaikum Assalam|আসসালামু আলাইকুম|Assalamu Alaikum)/i.test(
+      naturalText.trim()
+    );
+  if (userSaidSalam && !alreadyStartsWithSalamReply) {
+    naturalText =
+      replyLang === 'bn'
+        ? `ওয়ালাইকুমুস সালাম! ${naturalText}`
+        : `Wa Alaikum Assalam! ${naturalText}`;
   }
 
   return {
