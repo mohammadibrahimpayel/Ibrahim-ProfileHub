@@ -319,7 +319,7 @@ export function splitTextIntoSpeechChunks(
 
 const BN_PHONETIC_WORDS: Array<[RegExp, string]> = [
   [
-    /ওয়?া\s*আলাইকুম\s*আসসালাম|ওয়?ালাইকুমুস\s*সালাম|ওয়?া\s*আলাইকুমুস\s*সালাম|ওয়ালাইকুম\s*সালাম/g,
+    /ওয়?া\s*আলাইকুম\s*আসসালাম|ওয়?ালাইকুমু?স?\s*সালাম|ওয়?া\s*আলাইকুমু?স?\s*সালাম|ওয়?ালাইকুম\s*সালাম/g,
     'Wa Alaikum Assalam',
   ],
   [
@@ -397,6 +397,9 @@ const BN_PHONETIC_WORDS: Array<[RegExp, string]> = [
   [/বলতে/g, 'bolte'],
   [/আজ/g, 'aj'],
   [/বলুন/g, 'bolun'],
+  [/প্রজেক্ট/g, 'project'],
+  [/অফলাইন/g, 'offline'],
+  [/করছি/g, 'korchi'],
   [/বলছি/g, 'bolchi'],
   [/আছেন/g, 'achen'],
   [/আছি/g, 'achi'],
@@ -686,7 +689,47 @@ export function preparePhoneSpeechText(text: string, lang: Language): string {
       .replace(/\bCapCut\b/gi, 'ক্যাপকাট')
       .replace(/\bCanva\b/gi, 'ক্যানভা')
       .replace(/\bTypeScript\b/gi, 'টাইপস্ক্রিপ্ট')
+      .replace(/\bJavaScript\b/gi, 'জাভাস্ক্রিপ্ট')
+      .replace(/\bNext\.js\b/gi, 'নেক্সট জেএস')
+      .replace(/\bNode\.js\b/gi, 'নোড জেএস')
       .replace(/\bReact\b/gi, 'রিয়্যাক্ট')
+      .replace(/\bGitHub\b/gi, 'গিটহাব')
+      .replace(/\bAPI\b/gi, 'এপিআই')
+      .replace(/\bURL\b/gi, 'ইউআরএল')
+      .replace(/\bHTML\b/gi, 'এইচটিএমএল')
+      .replace(/\bCSS\b/gi, 'সিএসএস')
+      .replace(/\bUI\s*\/\s*UX\b/gi, 'ইউআই ইউএক্স')
+      .replace(/\bSEO\b/gi, 'এসইও')
+      .replace(/\bSLA\b/gi, 'এসএলএ')
+      .replace(/\bFAQ\b/gi, 'এফএকিউ')
+      .replace(/\bE-?Commerce\b/gi, 'ই-কমার্স')
+      .replace(/\bPortfolio\b/gi, 'পোর্টফোলিও')
+      .replace(/\bWebsite\b/gi, 'ওয়েবসাইট')
+      .replace(/\bEmail\b/gi, 'ইমেইল')
+      .replace(/\bDemo\b/gi, 'ডেমো')
+      .replace(/\bLogo\b/gi, 'লোগো')
+      .replace(/\bBanner\b/gi, 'ব্যানার')
+      .replace(/\bThumbnail\b/gi, 'থাম্বনেইল')
+      .replace(/\bReels?\b/gi, 'রিলস')
+      .replace(/\bBooking\b/gi, 'বুকিং')
+      .replace(/\bReceipt\b/gi, 'রিসিট')
+      .replace(/\bMemo\b/gi, 'মেমো')
+      .replace(/\bInvoice\b/gi, 'ইনভয়েস')
+      .replace(/\bDelivery\b/gi, 'ডেলিভারি')
+      .replace(/\bAdvance\b/gi, 'অ্যাডভান্স')
+      .replace(/\bDiscount\b/gi, 'ডিসকাউন্ট')
+      .replace(/\bSalary\b/gi, 'স্যালারি')
+      .replace(/\bInterview\b/gi, 'ইন্টারভিউ')
+      .replace(/\bDesign\b/gi, 'ডিজাইন')
+      .replace(/\bVideo\b/gi, 'ভিডিও')
+      .replace(/\bEditing\b/gi, 'এডিটিং')
+      .replace(/\bService\b/gi, 'সার্ভিস')
+      .replace(/\bPackage\b/gi, 'প্যাকেজ')
+      .replace(/\bSupport\b/gi, 'সাপোর্ট')
+      .replace(/\bProject\b/gi, 'প্রজেক্ট')
+      .replace(/\bMeeting\b/gi, 'মিটিং')
+      .replace(/\bSchedule\b/gi, 'সিডিউল')
+      .replace(/\bDownload\b/gi, 'ডাউনলোড')
       .replace(/\bbKash\b/gi, 'বিকাশ')
       .replace(/\bNagad\b/gi, 'নগদ')
       .replace(/\bTrxID\b/gi, 'ট্রানজেকশন আইডি')
@@ -706,7 +749,9 @@ export function preparePhoneSpeechText(text: string, lang: Language): string {
       .replace(/\bCV\b/gi, 'সিভি')
       .replace(/\bCST\b/gi, 'সিএসটি')
       .replace(/\bNPC\b/gi, 'ন্যাশনাল পলিটেকনিক কলেজ')
+      .replace(/\bHSC\b/gi, 'এইচএসসি')
       .replace(/\bSSC\b/gi, 'এসএসসি')
+      .replace(/\bGPA\b/gi, 'জিপিএ')
       .replace(/\bICT\b/gi, 'আইসিটি')
       .replace(/\bAI\b/gi, 'এআই')
       .replace(/\bIT\b/gi, 'আইটি')
@@ -729,8 +774,23 @@ export function preparePhoneSpeechText(text: string, lang: Language): string {
       .replace(/\s*[—–·|]\s*/g, ', ')
       .replace(/\s*\/\s*/g, ' বা ');
   } else {
-    cleaned = cleaned.replace(/24\/7/g, '24 7');
-    cleaned = cleaned.replace(/\s*—\s*/g, ', ');
+    cleaned = cleaned
+      .replace(/24\/7/g, '24 7')
+      .replace(/\bMd\.\s*/gi, 'Mohammad ')
+      .replace(/\bMr\.\s*/gi, 'Mister ')
+      .replace(/\be\.g\.,?\s*/gi, 'for example, ')
+      .replace(/\betc\./gi, 'etcetera')
+      .replace(/\bTrxID\b/gi, 'transaction ID')
+      .replace(/\bBDT\b/gi, 'Bangladeshi Taka')
+      .replace(/\bO\+/g, 'O positive')
+      .replace(/\bCST\b/g, 'C S T')
+      .replace(/\bNPC\b/g, 'National Polytechnic College')
+      .replace(/\bSSC\b/g, 'S S C')
+      .replace(/\bHSC\b/g, 'H S C')
+      .replace(/\bICT\b/g, 'I C T')
+      .replace(/\bQ&A\b/gi, 'Q and A')
+      .replace(/৳\s*([\d,]+)/g, '$1 Taka')
+      .replace(/\s*[—–·|]\s*/g, ', ');
   }
 
   // Format phone numbers with natural spoken spacing (e.g., +8801752736311 -> 01752 736 311)
@@ -738,6 +798,11 @@ export function preparePhoneSpeechText(text: string, lang: Language): string {
   cleaned = cleaned.replace(/\+?880(96\d{2})(\d{3})(\d{3})/g, '0$1 $2 $3');
   cleaned = cleaned.replace(/\b(01\d{3})(\d{3})(\d{3})\b/g, '$1 $2 $3');
   cleaned = cleaned.replace(/\b(096\d{2})(\d{3})(\d{3})\b/g, '$1 $2 $3');
+  // Smooth double punctuation pauses for natural cadence
+  cleaned = cleaned
+    .replace(/,\s*,+/g, ',')
+    .replace(/,\s*([।.?!])/g, '$1')
+    .replace(/\.\s*\./g, '.');
 
   return cleaned.replace(/\s{2,}/g, ' ').trim();
 }
@@ -777,16 +842,48 @@ export function normalizeBanglaUnicode(text: string): string {
     .replace(/[\u200B-\u200D\uFEFF]/g, '');
 }
 
+const WALAIKUM_REPLY_RE =
+  /(?:walaikum[\s\-'’]*(?:as+|a)?[\s\-'’]*salam|wa[\s\-'’]*alaikum[\s\-'’]*(?:as+|a)?[\s\-'’]*salam|ওয়?া\s*আলাইকুমু?স?[\s-]*(?:আস)?সালাম|ওয়?ালাইকুমু?স?[\s-]*(?:আস)?সালাম)/i;
+
 const ISLAMIC_SALAM_RE =
-  /(?:as+[\s-]*s?alam[uo]?[\s-]*(?:a|wa)?l(?:ai|ay|ei|a|i)k[uo]m|salam[uo]?[\s-]*(?:a|wa)?l(?:ai|ay|ei|a|i)k[uo]m|walaikum[\s-]*(?:as+)?salam|wa[\s-]*alaikum[\s-]*(?:as+)?salam|\bsala+m\b|\bassala+m\b|\bslm\b|\baslm\b|\bslam\b|আস(?:্?স)*[\s-]*ালাম[ুো]?\s*(?:য়?া|আ)?লাইকুম|আসালাম[ুো]?\s*(?:য়?া|আ)?লাইকুম|অ্যাস[\s-]*সালাম[ুো]?\s*(?:য়?া|আ)?লাইকুম|সালাম[ুো]?\s*(?:য়?া|আ)লাইকুম|স্লামালাইকুম|সালামালাইকুম|ওয়?া\s*আলাইকুম[\s-]*(?:আস)?সালাম|ওয়?ালাইকুমু?স?[\s-]*সালাম|আস(?:্?স)*[\s-]*ালাম|আসালাম|সালাম|সলাম)/i;
+  /(?:(?:a[\s\-'’]+)?a?s+[\s\-'’]*s?a*l[ae]+m[uo]?[\s\-'’]*(?:(?:[oa]|wa|u)[\s\-'’]*)?(?:a|wa)?l(?:ai|ay|ei|ey|ae|ea|a|e|i)k[uo]m|salam[uo]?[\s\-'’]*(?:(?:[oa]|wa|u)[\s\-'’]*)?(?:a|wa)?l(?:ai|ay|ei|ey|ae|ea|a|e|i)k[uo]m|\bsala+m\b|\bassala+m\b|\bslm\b|\baslm\b|\bslam\b|আস(?:্?স)*[\s-]*ালাম[ুো]?\s*(?:য়?া|আ)?লাইকুম|আসালাম[ুো]?\s*(?:য়?া|আ)?লাইকুম|অ্যাস[\s-]*সালাম[ুো]?\s*(?:য়?া|আ)?লাইকুম|আসলাম[\s-]*আলাইকুম|সালাম[ুো]?\s*(?:য়?া|আ)লাইকুম|স্লামালাইকুম|সালামালাইকুম|আস(?:্?স)*[\s-]*ালাম|আসালাম|সালাম|সলাম)/i;
 
 const GREETING_START_RE =
-  /^(?:hi|hello|hey|good\s*(?:morning|afternoon|evening)|হ্যালো|হেলো|হাই|ওহে|নমস্কার|আদাব)(?=$|\s|[!,.?।])|^(?:as+[\s-]*s?alam[uo]?[\s-]*(?:a|wa)?l(?:ai|ay|ei|a|i)k[uo]m|salam[uo]?[\s-]*(?:a|wa)?l(?:ai|ay|ei|a|i)k[uo]m|walaikum[\s-]*(?:as+)?salam|wa[\s-]*alaikum[\s-]*(?:as+)?salam|sala+m|assala+m|slm|aslm|slam|আস(?:্?স)*[\s-]*ালাম[ুো]?\s*(?:য়?া|আ)?লাইকুম|আসালাম[ুো]?\s*(?:য়?া|আ)?লাইকুম|অ্যাস[\s-]*সালাম[ুো]?\s*(?:য়?া|আ)?লাইকুম|সালাম[ুো]?\s*(?:য়?া|আ)লাইকুম|স্লামালাইকুম|সালামালাইকুম|ওয়?া\s*আলাইকুম[\s-]*(?:আস)?সালাম|ওয়?ালাইকুমু?স?[\s-]*সালাম|আস(?:্?স)*[\s-]*ালাম|আসালাম|সালাম|সলাম)/i;
+  /^(?:hi|hello|hey|good\s*(?:morning|afternoon|evening)|shuvo\s*(?:sokal|dupur|bikal|sondha)|হ্যালো|হেলো|হাই|ওহে|নমস্কার|আদাব|শুভ\s*(?:সকাল|দুপুর|বিকাল|সন্ধ্যা))(?=$|\s|[!,.?।])|^(?:(?:a[\s\-'’]+)?a?s+[\s\-'’]*s?a*l[ae]+m[uo]?[\s\-'’]*(?:(?:[oa]|wa|u)[\s\-'’]*)?(?:a|wa)?l(?:ai|ay|ei|ey|ae|ea|a|e|i)k[uo]m|salam[uo]?[\s\-'’]*(?:(?:[oa]|wa|u)[\s\-'’]*)?(?:a|wa)?l(?:ai|ay|ei|ey|ae|ea|a|e|i)k[uo]m|sala+m|assala+m|slm|aslm|slam|আস(?:্?স)*[\s-]*ালাম[ুো]?\s*(?:য়?া|আ)?লাইকুম|আসালাম[ুো]?\s*(?:য়?া|আ)?লাইকুম|অ্যাস[\s-]*সালাম[ুো]?\s*(?:য়?া|আ)?লাইকুম|আসলাম[\s-]*আলাইকুম|সালাম[ুো]?\s*(?:য়?া|আ)লাইকুম|স্লামালাইকুম|সালামালাইকুম|আস(?:্?স)*[\s-]*ালাম|আসালাম|সালাম|সলাম)/i;
+
+export function isWalaikumSalamReply(text: string): boolean {
+  const normalized = normalizeBanglaUnicode(text || '').trim();
+  if (!normalized) return false;
+  return WALAIKUM_REPLY_RE.test(normalized);
+}
 
 export function containsIslamicSalam(text: string): boolean {
   const normalized = normalizeBanglaUnicode(text || '').trim();
   if (!normalized) return false;
-  return ISLAMIC_SALAM_RE.test(normalized);
+  const withoutWalaikum = normalized.replace(
+    new RegExp(WALAIKUM_REPLY_RE.source, 'gi'),
+    ' '
+  );
+  return ISLAMIC_SALAM_RE.test(withoutWalaikum);
+}
+
+function resolveAssistantNameForLang(
+  assistantName: string | undefined,
+  replyLang: Language
+): string {
+  const trimmed = assistantName?.trim();
+  if (!trimmed) return CHAT_ASSISTANT_PERSONAS[0].name[replyLang];
+  const lower = trimmed.toLowerCase();
+  const matchedPersona = CHAT_ASSISTANT_PERSONAS.find(
+    (p) => p.name.en.toLowerCase() === lower || p.name.bn === trimmed
+  );
+  if (matchedPersona) {
+    return matchedPersona.name[replyLang];
+  }
+  if (replyLang === 'en' && /[\u0980-\u09FF]/.test(trimmed)) {
+    return CHAT_ASSISTANT_PERSONAS[0].name.en;
+  }
+  return trimmed;
 }
 
 export function isGreetingStart(text: string): boolean {
@@ -2681,17 +2778,19 @@ export function detectConversationLanguage(
   }
 
   const lower = trimmed.toLowerCase();
-  // Pure Latin-script Salam respects the active UI language (BN stays BN, EN stays EN)
+  // Pure Latin-script Salam (e.g., "ASSALAMUALAIKUM", "Assalamu'alaikum", "Assalam o alaikum",
+  // "Aslam o alaikum", "Salam", "warahmatullahi wabarakatuh") always replies in Bangla
+  // with "ওয়ালাইকুমুস সালাম!" — while Salam followed by an English sentence stays English.
   if (
-    /^(?:as+[\s-]*s?alam[uo]?[\s-]*(?:a|wa)?l(?:ai|ay|ei|a|i)k[uo]m|salam[uo]?[\s-]*(?:a|wa)?l(?:ai|ay|ei|a|i)k[uo]m|walaikum[\s-]*(?:as+)?salam|wa[\s-]*alaikum[\s-]*(?:as+)?salam|sala+m|assala+m|slm|aslm|slam)[!,.?\s]*$/i.test(
+    /^(?:(?:a[\s\-'’]+)?a?s+[\s\-'’]*s?a*l[ae]+m[uo]?[\s\-'’]*(?:(?:[oa]|wa|u)[\s\-'’]*)?(?:a|wa)?l(?:ai|ay|ei|ey|ae|ea|a|e|i)k[uo]m|salam[uo]?[\s\-'’]*(?:(?:[oa]|wa|u)[\s\-'’]*)?(?:a|wa)?l(?:ai|ay|ei|ey|ae|ea|a|e|i)k[uo]m|walaikum[\s\-'’]*(?:as+)?salam|wa[\s\-'’]*alaikum[\s\-'’]*(?:as+)?salam|sala+m|assala+m|slm|aslm|slam)(?:[\s\-'’]*(?:warahmatullahi|wa\s*rahmatullahi)(?:[\s\-'’]*(?:wabarakatuh|wa\s*barakatuh))?)?[!,.?\s]*$/i.test(
       lower
     )
   ) {
-    return fallbackLang;
+    return 'bn';
   }
 
   const banglishPattern =
-    /\b(kemon|acchen|achen|amar|amake|amader|apnar|apni|tumi|tomar|tomader|kothay|kothai|thikana|basha|basa|bari|gram|boyos|bochor|porashona|koto|kotodin|taka|lagbe|lagbo|chai|chao|parben|paren|parbe|korben|koren|koro|korbo|korbe|banate|banaben|banano|diben|daw|dao|ache|achen|thaken|thako|jogajog|chobi|dhonnobad|bhalo|valo|sundor|ki\s+kor\w*|ki\s+kaj|kaj\s+kor\w*|bolun|bolen|bolte|janaben|jante|dekhte|dekhao|dakhao|shomporke|somporke|kivabe|keno|kokhon|kobe|bhai|vaia|vai|ekta|ektu|hobe|hobey|naki|jonno|baba|abbu|ammu|rokto|sakhat|dekha|kotha)\b/i;
+    /\b(kemon|kmn|acchen|achen|acho|aco|aso|achi|asi|amar|amake|amader|apnar|apni|tumi|tui|tomar|tomake|tomader|kothay|kothai|koi|thikana|basha|basa|bari|gram|jaygay|desh|boyos|bochor|porashona|poro|kiser|koto|kotodin|taka|lagbe|lagbo|ajke|ajkei|kal|kalke|chai|chao|parben|paren|parbe|parba|paro|parsi|parbo|korben|koren|koro|korbo|korbe|korba|korte|banate|banaben|banano|banabo|banaiche|banaise|banayche|diben|diba|dibo|dite|daw|dao|den|rakhben|kom|ache|achen|ase|thaken|thako|thak|jogajog|chobi|dhonnobad|onek|oneek|bhalo|valo|sundor|accha|thik|okk|bujhte|bujhi|nai|nei|somossa|shomossha|obostha|khobor|ki\s+kor\w*|ki\s+kaj|kaj\s+kor\w*|id\s+ki|insta\s+id|ata\s+ki|ei\s+site|er\s+nam|ma\s+er|bolun|bolen|bolte|bolo|janaben|jante|dekhte|dekhao|dakhao|dekhbo|shomporke|somporke|kivabe|vabe|shuru|keno|kokhon|kobe|bhai|vaia|vai|ekta|ektu|hobe|hobey|naki|jonno|baba|abbu|ammu|rokto|sakhat|dekha|kotha|pore|chakri|beton|khule|pabo|paben|ager|kacher|biswas|golpo|gan|shonao|ajker|ashcho|shuvo|sokal|ratri|koijon|koyjon|allah\s*hafiz|khoda\s*hafiz)\b/i;
   if (banglishPattern.test(lower)) {
     return 'bn';
   }
@@ -2726,8 +2825,7 @@ export function generateInstantSupportReply(
 ): SupportReply {
   const normalizedQuery = normalizeBanglaUnicode(query);
   const replyLang = detectConversationLanguage(normalizedQuery, lang);
-  const resolvedAssistant =
-    assistantName?.trim() || CHAT_ASSISTANT_PERSONAS[0].name[replyLang];
+  const resolvedAssistant = resolveAssistantNameForLang(assistantName, replyLang);
   const q = normalizedQuery.toLowerCase();
   const waHref = buildWhatsAppUrl(
     data.contact.whatsappPrimary,
@@ -2737,45 +2835,90 @@ export function generateInstantSupportReply(
   );
 
   const isThanks =
-    /^(thanks|thank you|thx|ok|okay|great|awesome|perfect|ধন্যবাদ|শুভকামনা|ঠিক আছে|দারুণ|চমৎকার|ভালো থাকবেন)(?=$|\s|[!,.?।])/i.test(
+    /(?:^(?:thanks|thank you|thx|tnx|tq|great|awesome|perfect|ধন্যবাদ|শুভকামনা|দারুণ|চমৎকার|ভালো থাকবেন)(?=$|\s|[!,.?।])|(?:onek|oneek)?\s*dhonnobad|অসংখ্য\s*ধন্যবাদ|অনেক\s*ধন্যবাদ)/i.test(
       q.trim()
     );
   const isIdentityQuestion =
-    /(who\s*(are\s*you|am\s*i\s*(talking|chatting))|your\s*name|what('s|\s+is)\s+your\s+name|are\s+you\s+(a\s+)?(bot|robot|ai|human)|tomar\s*nam|apnar\s*nam|tumi\s*ke|apni\s*ke|ke\s*bolchen|nam\s*ki|নাম\s*ক[িী]|আপনার\s*পরিচয়|আপনি\s*কে|তুমি\s*কে|কে\s*বলছেন|রোবট)/i.test(
+    /(who\s*(are\s*you|am\s*i\s*(talking|chatting))|your\s*name|what('s|\s+is)\s+your\s+name|are\s+you\s+(a\s+)?(bot|robot|ai|human)|manush\s*na\w*\s*robot|tomar\s*nam|apnar\s*nam|tumi\s*ke|tui\s*ke|apni\s*ke|ke\s*bolchen|nam\s*ki|নাম\s*ক[িী]|আপনার\s*পরিচয়|আপনি\s*কে|তুমি\s*কে|তুই\s*কে|কে\s*বলছেন|রোবট|মানুষ\s*না)/i.test(
       q
     );
   const isHowAreYou =
-    /(how are you|how's it going|what's up|কেমন আছেন|কি অবস্থা|কী অবস্থা|কেমন আছ|kemon achen|kemon acchen|kemon acho)/i.test(
+    /(how are you|how's it going|what's up|কেমন আছেন|কি অবস্থা|কী অবস্থা|কি খবর|কী খবর|কেমন আছ|kemon\s*(?:achen|acchen|acho|aco|aso)|kmn\s*(?:achen|acchen|acho|aco|aso)|ki\s*(?:obostha|khobor))/i.test(
       q
     );
-  const isGreeting = isGreetingStart(q.trim());
+  const isUserMoodReply =
+    /(?:\b(?:valo|bhalo)\s*(?:achi|asi|achhi|nai|nei)\b|ভালো\s*(?:আছি|নেই))/i.test(q);
+  const isAckOrClarify =
+    /(?:accha\s*thik\s*ache|thik\s*ache|bujhte\s*parsi|bujhechi|bujhi\s*nai|aro\s*(?:valo|bhalo)\s*kore\s*bolo|kono\s*somossa\s*nei|আচ্ছা\s*ঠিক\s*আছে|ঠিক\s*আছে|বুঝেছি|বুঝতে\s*পেরেছি|বুঝিনি|আরো\s*ভালো\s*করে\s*বলো|কোনো\s*সমস্যা\s*নেই)/i.test(
+      q
+    );
+  const isSiteOverviewOrHelp =
+    /(?:ei\s*site\s*e\s*ki\s*ki|ata\s*ki\s*website|amake\s*(?:ektu\s*)?help\s*(?:kort|koren|korun|koro)|help\s*lagbe|এই\s*সাইটে\s*কি\s*কি|আমাকে\s*একটু\s*হেল্প)/i.test(
+      q
+    );
+  const isCasualFun =
+    /(?:ekta\s*golpo|golpo\s*bolo|ekta\s*gan|gan\s*shonao|weather\s*kemon|ajker\s*weather|একটা\s*গল্প|একটা\s*গান|আবহাওয়া)/i.test(
+      q
+    );
+  const userSaidWalaikum = isWalaikumSalamReply(q);
   const userSaidSalam = containsIslamicSalam(q);
+  const isGreeting = isGreetingStart(q.trim()) || userSaidSalam;
+  const isFarewell =
+    /(?:\bbye\b|\bgoodbye\b|allah\s*hafiz|khoda\s*hafiz|good\s*night|see\s*you|shuvo\s*ratri|pore\s*kotha\s*hobe|thak\s*vai|আল্লাহ\s*হাফেজ|খোদা\s*হাফেজ|বিদায়|শুভ\s*রাত্রি|পরে\s*কথা\s*হবে)/i.test(
+      q
+    );
+  const isJokeRequest =
+    /(?:\bjoke\b|\bjokes\b|funny|laugh|হাসির|কৌতুক|জোক|জোকস|মজার\s*কথা)/i.test(q);
+  const isLanguageCapability =
+    /(?:speak\s*(?:bangla|bengali|english)|(?:bangla|bengali|english)\s*(?:kotha|bolte|paro|parben|bujho|jano)|বাংলায়\s*(?:কথা|বলতে)|বাংলা\s*(?:বলতে\s*পার|বোঝ)|ইংরেজিতে\s*(?:কথা|বলতে))/i.test(
+      q
+    );
+  const isWhatDoYouDo =
+    /(?:^tumi\s*ki\s*koro|^apni\s*ki\s*koren|what\s*(?:do\s*you\s*do|can\s*you\s*do)|ki\s*korte\s*paro|কি\s*করতে\s*পার|তুমি\s*কি\s*কর|আপনি\s*কি\s*করেন)/i.test(
+      q.trim()
+    );
+  const isWhoMadeSite =
+    /(?:who\s*(?:made|built|created|designed)\s*(?:this|the)\s*(?:website|site|app|portfolio|page)|(?:website|site|app|portfolio)\s*(?:ta\s*)?ke\s*(?:banaiche|banaise|banayche|banalo|korche)|এই\s*(?:ওয়েবসাইট|সাইট|অ্যাপ|পোর্টফোলিও)(?:টা)?\s*কে\s*(?:বানিয়েছে|বানাইছে|তৈরি\s*করেছে))/i.test(
+      q
+    );
+  const isTeamQuery =
+    /(?:\bteam\b|\bmembers?\b|\bstaff\b|colleagues?|টিম|সদস্য|মেম্বার|কারা\s*কাজ\s*করে|সহকর্মী)/i.test(
+      q
+    );
+  const isGithubOrWebsiteLinks =
+    /(?:\bgithub\b|git\s*hub|গিটহাব|live\s*link|website\s*link|portfolio\s*link|লিংক\s*কোথায়|লিঙ্ক\s*কোথায়)/i.test(
+      q
+    );
+  const isGeneralAiExplain =
+    /^(?:what\s+is\s+(?:ai|artificial\s+intelligence)|ai\s+ki|ai\s+mane\s+ki|এআই\s*কি|এআই\s*কী)[?!.\s।]*$/i.test(
+      q.trim()
+    );
   const isUrgent =
-    /urgent|emergency|asap|right\s*now|immediately|জরুরি|জরুরী|অর্জেন্ট|এখনই|তাড়াতাড়ি/.test(
+    /urgent|emergency|asap|right\s*now|immediately|ajkei|ajke\s*lagbe|kal\s*ke\s*pabo|kalke\s*pabo|জরুরি|জরুরী|অর্জেন্ট|এখনই|তাড়াতাড়ি|আজকেই|কালকে\s*পাব/.test(
       q
     );
   const isPersonalFamilyBio =
-    /father|mother|parent|family|blood|religion|nationality|language|age|born|birth|birthday|baba|abbu|ammu|rokto|boyos|বাবা|পিতা|মা\s|মাতা|মায়ের|মায়ের|বাবার|পরিবার|রক্ত|ব্লাড|ধর্ম|জাতীয়তা|ভাষা|বয়স|জন্ম/.test(
+    /\bfather\b|\bmother\b|\bparents?\b|\bfamily\b|\bblood\b|\breligion\b|\bnationality\b|\blanguage\b|\bage\b|\bborn\b|\bbirth\b|\bbirthday\b|\bbaba\b|\babbu\b|\bammu\b|\bma\s+er\b|\brokto\b|\bboyos\b|বাবা|পিতা|মা\s|মাতা|মায়ের|মায়ের|বাবার|পরিবার|রক্ত|ব্লাড|ধর্ম|জাতীয়তা|ভাষা|বয়স|জন্ম/.test(
       q
     );
   const isLocationBio =
-    /sandwip|halishahar|mushapur|chattogram|chittagong|where\s*(are\s*you|do\s*you\s*live|is\s*he\s*from)|basha|basa|thikana|bari|সন্দ্বীপ|হালিশহর|মুছাপুর|চট্টগ্রাম|বাসা|বাড়ি|কোথায়\s*থাকেন|বাড়ি\s*কোথায়|ঠিকানা/.test(
+    /sandwip|halishahar|mushapur|chattogram|chittagong|where\s*(?:are\s*you|do\s*you\s*live|is\s*(?:he\s*from|(?:your|the|his)\s*(?:office|home|location|address)))|office\s*(?:kothay|location|address)|\blocation\b|\baddress\b|\bbasha\b|\bbasa\b|thikana|\bbari\b|koi\s*thako|kon\s*jaygay|koi\s*theke|kon\s*desh|সন্দ্বীপ|হালিশহর|মুছাপুর|চট্টগ্রাম|বাসা|বাড়ি|কোথায়\s*থাকেন|বাড়ি\s*কোথায়|অফিস\s*কোথায়|লোকেশন|ঠিকানা|কোন\s*দেশ|কোথা\s*থেকে/.test(
       q
     );
   const isBioLocation = isPersonalFamilyBio || isLocationBio;
   const isZoomOrOfflineMeeting =
-    /zoom|জুম|offline|অফলাইন|online\s*meet|video\s*call|ভিডিও\s*কল|সরাসরি\s*সাক্ষাৎ|সরাসরি\s*দেখা|মুখোমুখি|আমন্ত্রণ|ইনভাইট|invite|google\s*meet/.test(
+    /zoom|জুম|offline|অফলাইন|online\s*meet|video\s*call|ভিডিও\s*কল|সরাসরি\s*সাক্ষাৎ|সরাসরি\s*দেখা|dekha\s*kort|মুখোমুখি|আমন্ত্রণ|ইনভাইট|invite|google\s*meet/.test(
       q
     );
   const isSchedule =
     isZoomOrOfflineMeeting ||
     /meet|schedule|book|appointment|slot|মিটিং|সিডিউল|সাক্ষাৎ|সাক্ষাৎকার/.test(q);
   const isSocialProfiles =
-    /facebook|linkedin|instagram|behance|youtube|yt\b|social|fb|লিংকডইন|ফেসবুক|ইনস্টাগ্রাম|বিহ্যান্স|ইউটিউব|চ্যানেল|সোশ্যাল|লিংক|আইডি/.test(
+    /facebook|linkedin|instagram|\binsta\b|behance|youtube|\byt\b|social|\bfb\b(?!\s*page\s*(?:banate|khule|setup|boost))|লিংকডইন|ফেসবুক|ইনস্টাগ্রাম|বিহ্যান্স|ইউটিউব|চ্যানেল|সোশ্যাল|আইডি/.test(
       q
     );
   const isPaymentBooking =
-    /bkash|nagad|01752736311|send\s*money|trxid|receipt|booking\s*money|payment\s*(verify|method|safe|security|problem|issue)|বিকাশ|নগদ|সেন্ড\s*মানি|রিসিপ্ট|রসিদ|অগ্রিম|পেমেন্ট|টাকা\s*পাঠা/i.test(
+    /bkash|nagad|01752736311|send\s*money|trxid|receipt|booking\s*money|\bpayment\b|\bpay\b|\badvance\b|\binvoice\b|kivabe\s*(?:pay|taka|bkash|nagad)|koto\s*dite\s*hobe|বিকাশ|নগদ|সেন্ড\s*মানি|রিসিপ্ট|রসিদ|অগ্রিম|পেমেন্ট|টাকা\s*পাঠা|টাকা\s*কিভাবে/.test(
       q
     );
   const isPersonalAiNote =
@@ -2783,54 +2926,58 @@ export function generateInstantSupportReply(
       q
     );
   const isPartnerBrands =
-    /aircon|techzafra|techjafra|gadget\s*land|partner|client\s*work|case\s*stud|নমুনা|স্যাম্পল|গ্যাজেট\s*ল্যান্ড|এয়ারকন|টেকজাফরা/i.test(
+    /aircon|techzafra|techjafra|gadget\s*land|partner|client\s*work|case\s*stud|নমুনা|স্যাম্পল|গ্যাজেট\s*ল্যান্ড|এয়ারকন|টেকজাফরা/.test(
       q
     );
   const isHrInterviewLogistics =
-    /notice\s*period|when\s*can\s*(you|he)\s*(join|start)|immediate\s*join|joining|relocate|salary\s*expectation|expected\s*salary|shift|flexible|strength|weakness|why\s*(should\s*we\s*)?hire|why\s*ibrahim|teamwork|under\s*pressure|deadline|probation|অবিলম্বে|কবে\s*জয়েন|যোগদান|বেতন\s*(কত|প্রত্যাশা)|শিফট|চাপের\s*মধ্যে|কেন\s*(নেব|হায়ার|নিয়োগ)|দুর্বলতা|শক্তি/i.test(
+    /notice\s*period|when\s*can\s*(you|he)\s*(join|start)|immediate\s*join|joining|relocate|salary\s*expectation|expected\s*salary|shift|flexible|strength|weakness|why\s*(should\s*we\s*)?hire|why\s*ibrahim|teamwork|under\s*pressure|deadline|probation|অবিলম্বে|কবে\s*জয়েন|যোগদান|বেতন\s*(কত|প্রত্যাশা)|শিফট|চাপের\s*মধ্যে|কেন\s*(নেব|হায়ার|নিয়োগ)|দুর্বলতা|শক্তি/.test(
       q
     );
   const isPricing =
-    /price|pricing|rate|cost|salary|fee|budget|charge|package|quote|discount|logo|thumbnail|koto|taka|দাম|টাকা|বেতন|খরচ|চার্জ|বাজেট|রেট|ফি|কত\s*লাগবে|প্যাকেজ|ডিসকাউন্ট|ছাড়|ছাড়/.test(
+    /price|pricing|\brate\b|\bcost\b|salary|beton|\bfee\b|budget|charge|package|quote|discount|kom\s*rakh|logo|thumbnail|koto|taka|dam\s*koto|দাম|টাকা|বেতন|খরচ|চার্জ|বাজেট|রেট|ফি|কত\s*লাগবে|প্যাকেজ|ডিসকাউন্ট|ছাড়|ছাড়/.test(
       q
     );
   const isTurnaround =
-    /fast|delivery|turnaround|how\s*long|kotodin|koto\s*din|remote|onsite|on-site|availability|hours|সময়|কতদিন|ডেলিভারি|রিমোট|চট্টগ্রাম|অ্যাভেইলেবল|kothay/.test(
+    /fast|delivery|turnaround|how\s*long|kotodin|koto\s*din|remote|onsite|on-site|availability|hours|সময়|কতদিন|ডেলিভারি|রিমোট|অ্যাভেইলেবল/.test(
       q
     );
   const isShowreel =
-    /video|reel|showreel|gallery|photo|portfolio|behance|linkedin|sample|chobi|ভিডিও|গ্যালারি|ছবি|পোর্টফোলিও/.test(
+    /video|reel|showreel|gallery|photo|portfolio|behance|linkedin|sample|chobi|ager\s*kaj|kacher\s*kaj|ভিডিও|গ্যালারি|ছবি|পোর্টফোলিও|আগের\s*কাজ/.test(
       q
     );
   const isCvOnly =
     /^(?:.*\b)?(cv|resume|curriculum|biodata|সিভি|বায়োডাটা|জীবনবৃত্তান্ত|রিজিউম|রেজুমে)(?:\b.*)?$/i.test(q) &&
-    !/office|accounts|moderator|salary|বেতন|hire|চাকরি/.test(q);
+    !/office|accounts|moderator|salary|beton|বেতন|hire|chakri|চাকরি/.test(q);
   const isExperience2016 =
     /2016|ict|research|story|journey|background|about\s*(him|ibrahim|you)|who\s*is\s*(he|him|ibrahim|mohammad)|experience|২০১৬|আইটি|তথ্য ও যোগাযোগ|তথ্যপ্রযুক্তি|গবেষণা|অভিজ্ঞতা|অনলাইন|ইব্রাহিম\s*(সম্পর্কে|শম্পর্কে)|পরিচয়|পরিচিতি|shomporke|somporke|rni\s*graphics|techjafra|টেকজাফরা/.test(
       q
     );
   const isSkillsQuery =
-    /skill|skills|software|tool|tools|photoshop|illustrator|premiere|capcut|canva|react|typing|দক্ষতা|স্কিল|সফটওয়্যার|টুলস|কোন\s*কোন\s*কাজ/.test(
+    /skill|skills|software|tool|tools|photoshop|illustrator|premiere|capcut|canva|react|coding|typing|দক্ষতা|স্কিল|সফটওয়্যার|টুলস|কোডিং|কোন\s*কোন\s*কাজ/.test(
       q
     );
   const isReviewsQuery =
-    /review|reviews|testimonial|feedback|rating|trust|why\s*hire|রিভিউ|মতামত|গ্রাহক|কেন\s*নেব|কাজের\s*মান/.test(
+    /review|reviews|testimonial|feedback|rating|trust|biswas|original\s*kaj|why\s*hire|রিভিউ|মতামত|গ্রাহক|বিশ্বাস|কেন\s*নেব|কাজের\s*মান/.test(
       q
     );
   const isHire =
-    /hire|job|interview|cv|resume|role|admin|moderator|office|accounts|typing|excel|অফিস|চাকরি|চাকুরী|সিভি|নিয়োগ|মডারেটর|হিসাব|টাইপিং/.test(
+    /\bhire\b|\bjob\b|chakri|interview|\bcv\b|resume|\brole\b|admin|moderator|accounts|typing|excel|office\s*e\s*kaj|অফিস\s*(?:অ্যাডমিন|সহকারী|জব)|চাকরি|চাকুরী|সিভি|নিয়োগ|মডারেটর|হিসাব|টাইপিং/.test(
       q
-    ) && !/^(schedule\s*interview|ইন্টারভিউ\s*সিডিউল)$/i.test(q.trim());
+    ) &&
+    !/^(schedule\s*interview|ইন্টারভিউ\s*সিডিউল)$/i.test(q.trim()) &&
+    !isLocationBio;
   const isServices =
-    /service|design|graphic|website|web|\bai\b|marketing|brand|rni|techjafra|banate|banaben|ki\s*kaj|kaj\s*kor|সার্ভিস|ডিজাইন|ওয়েবসাইট|মার্কেটিং|এজেন্সি|ক[িী]\s*(ক[িী]\s*)?কাজ|কাজ\s*করেন|পোস্টার|ব্যানার|লোগো|এডিটিং|এডিট|ফ্রিল্যান্সিং|ব্যবসা|সেবা/.test(
+    /service|design|graphic|website|\bweb\b|\bai\b|marketing|boost|cover\s*photo|brand|rni|techjafra|banate|banaben|banabo|khule\s*dite|edit\s*kore|app\s*banat|ki\s*kaj|kaj\s*kor|business\s*ache|advice\s*dao|shuru\s*korbo|সার্ভিস|ডিজাইন|ওয়েবসাইট|মার্কেটিং|বুস্ট|এজেন্সি|ক[িী]\s*(ক[িী]\s*)?কাজ|কাজ\s*করেন|পোস্টার|ব্যানার|লোগো|এডিটিং|এডিট|ফ্রিল্যান্সিং|ব্যবসা|সেবা/.test(
       q
-    );
+    ) &&
+    !isGeneralAiExplain &&
+    !isWhoMadeSite;
   const isEcommerceSupport =
-    /e-?commerce|order|page\s*(support|admin|moderation)|inbox|courier|customer\s*care|ই-?কমার্স|অর্ডার|পেইজ|পেজ|ইনবক্স|কুরিয়ার|মডারেশন|কাস্টমার\s*কেয়ার/.test(
+    /e-?commerce|\border\b|page\s*(?:support|admin|moderation)|inbox|courier|customer\s*care|ই-?কমার্স|অর্ডার|পেইজ|পেজ|ইনবক্স|কুরিয়ার|মডারেশন|কাস্টমার\s*কেয়ার/.test(
       q
     );
   const isEducation =
-    /study|education|college|npc|ssc|course|certificate|robi|school|porashona|পড়াশোনা|পড়ালেখা|শিক্ষা|কোর্স|সার্টিফিকেট|রবি|কলেজ|ডিপ্লোমা|স্কুল/.test(
+    /study|education|college|\bnpc\b|\bssc\b|course|certificate|robi|school|porashona|kiser\s*upor|kon\s*college|\bporo\b|পড়াশোনা|পড়ালেখা|শিক্ষা|কোর্স|সার্টিফিকেট|রবি|কলেজ|ডিপ্লোমা|স্কুল/.test(
       q
     );
   const isAboutIbrahimGeneral =
@@ -2849,45 +2996,31 @@ export function generateInstantSupportReply(
     !isPaymentBooking &&
     !isPersonalAiNote &&
     !isPartnerBrands &&
-    !isHrInterviewLogistics;
+    !isHrInterviewLogistics &&
+    !isTeamQuery;
   const isContact =
-    /contact|phone|call|callback|number|whatsapp|email|address|24\/7|hotline|jogajog|যোগাযোগ|নম্বর|নাম্বার|ফোন|ঠিকানা|হোয়াটসঅ্যাপ|ইমেইল|জিমেইল|কলব্যাক|কল\s*বেক|কল\s*(করুন|দিন|দাও)|কথা\s*বলতে/.test(
+    /contact|phone|\bcall\b|callback|number|whatsapp|email|\baddress\b|24\/7|hotline|jogajog|kotha\s*bolte\s*chai|যোগাযোগ|নম্বর|নাম্বার|ফোন|ঠিকানা|হোয়াটসঅ্যাপ|ইমেইল|জিমেইল|কলব্যাক|কল\s*বেক|কল\s*(করুন|দিন|দাও)|কথা\s*বলতে/.test(
       q
     );
 
-  const warmPrefix = isHowAreYou
+  const salamPrefixOnly = userSaidSalam
     ? replyLang === 'bn'
-      ? 'আলহামদুলিল্লাহ, ভালো আছি! জিজ্ঞাসা করার জন্য ধন্যবাদ। '
-      : 'Doing great, thank you for asking! '
-    : isGreeting &&
-        (isUrgent ||
-          isPaymentBooking ||
-          isPersonalAiNote ||
-          isPartnerBrands ||
-          isHrInterviewLogistics ||
-          isBioLocation ||
-          isAboutIbrahimGeneral ||
-          isExperience2016 ||
-          isCvOnly ||
-          isPricing ||
-          isTurnaround ||
-          isShowreel ||
-          isSchedule ||
-          isSocialProfiles ||
-          isSkillsQuery ||
-          isReviewsQuery ||
-          isHire ||
-          isServices ||
-          isEcommerceSupport ||
-          isEducation ||
-          isContact)
+      ? 'ওয়ালাইকুমুস সালাম! '
+      : 'Wa Alaikum Assalam! '
+    : isGreeting
       ? replyLang === 'bn'
-        ? userSaidSalam
-          ? 'ওয়ালাইকুমুস সালাম! '
-          : 'আসসালামু আলাইকুম! '
-        : userSaidSalam
-          ? 'Wa Alaikum Assalam! '
-          : 'Assalamu Alaikum! '
+        ? 'আসসালামু আলাইকুম! '
+        : 'Assalamu Alaikum! '
+      : '';
+
+  const warmPrefix = isHowAreYou
+    ? `${salamPrefixOnly}${
+        replyLang === 'bn'
+          ? 'আলহামদুলিল্লাহ, ভালো আছি! জিজ্ঞাসা করার জন্য ধন্যবাদ। '
+          : 'Doing great, thank you for asking! '
+      }`
+    : isGreeting
+      ? salamPrefixOnly
       : '';
 
   const hasSubstantiveTopic =
@@ -2911,6 +3044,8 @@ export function generateInstantSupportReply(
     isServices ||
     isEcommerceSupport ||
     isEducation ||
+    isTeamQuery ||
+    isGithubOrWebsiteLinks ||
     isContact;
 
   if (isIdentityQuestion && !hasSubstantiveTopic) {
@@ -2970,8 +3105,268 @@ export function generateInstantSupportReply(
     };
   }
 
+  if (isUserMoodReply && !hasSubstantiveTopic) {
+    const feelingLow = /\b(?:nai|nei)\b|নেই/.test(q);
+    return {
+      directMatch: true,
+      text:
+        replyLang === 'bn'
+          ? feelingLow
+            ? `শুনে খারাপ লাগল—ইনশাআল্লাহ দ্রুত সব ঠিক হয়ে যাবে! আমি **${resolvedAssistant}** আছি, কোনো কাজে সাহায্য লাগলে বা মন হালকা করে কথা বলতে চাইলে বলুন।`
+            : `আলহামদুলিল্লাহ, শুনে খুব ভালো লাগল! আমি **${resolvedAssistant}**—ইব্রাহিমের সার্ভিস, প্যাকেজ, সিভি বা মিটিং নিয়ে কিছু জানতে চাইলে নির্দ্বিধায় বলুন।`
+          : feelingLow
+            ? `Sorry to hear that—I hope things brighten up for you soon! Let me know if there's anything I can help with.`
+            : `Glad to hear you're doing well! Feel free to ask anything about Ibrahim's services, packages, CV, or scheduling.`,
+      actions: [
+        {
+          label: replyLang === 'bn' ? 'সার্ভিস ও প্যাকেজ' : 'Explore Packages',
+          type: 'scroll',
+          targetId: 'packages',
+        },
+      ],
+    };
+  }
+
+  if (isAckOrClarify && !hasSubstantiveTopic) {
+    const confused = /bujhi\s*nai|aro\s*(?:valo|bhalo)|বুঝিনি|আরো\s*ভালো/.test(q);
+    return {
+      directMatch: true,
+      text:
+        replyLang === 'bn'
+          ? confused
+            ? `কোনো সমস্যা নেই, সহজ করে বলছি! এই পোর্টফোলিওতে আপনি **৩টি কাজ** এক ক্লিকেই করতে পারবেন:\n- **সিভি দেখা ও PDF ডাউনলোড**\n- **সার্ভিস ও প্যাকেজ বুকিং** (লোগো, ফেসবুক পেজ, ভিডিও, ওয়েবসাইট)\n- **Zoom বা অফলাইন মিটিং সিডিউল** ও সরাসরি **২৪/৭ হটলাইন (${data.contact.serviceHotlines24x7[0]})**\nকোন বিষয়টা নিয়ে বিস্তারিত শুনতে চান?`
+            : `অসংখ্য ধন্যবাদ! বুঝতে পেরেছেন জেনে ভালো লাগল। আরও কোনো প্রশ্ন থাকলে কিংবা সরাসরি কথা বলতে চাইলে যেকোনো সময় নক করতে পারেন।`
+          : confused
+            ? `No problem at all! You can easily **view/download the CV**, **browse & book packages** (logo, page setup, video, website), or **schedule a Zoom/in-person meeting** right from this site. What would you like to explore?`
+            : `Awesome, glad that helps! Let me know anytime if you'd like to explore anything else.`,
+      actions: [
+        {
+          label: replyLang === 'bn' ? 'সিভি দেখুন' : 'View Official CV',
+          type: 'view-cv',
+        },
+        {
+          label: replyLang === 'bn' ? 'প্যাকেজ দেখুন' : 'View Packages',
+          type: 'scroll',
+          targetId: 'packages',
+        },
+      ],
+    };
+  }
+
+  if (isSiteOverviewOrHelp && !hasSubstantiveTopic) {
+    return {
+      directMatch: true,
+      text:
+        replyLang === 'bn'
+          ? `${salamPrefixOnly}অবশ্যই সাহায্য করছি! এটি **মোঃ ইব্রাহিমের অফিশিয়াল Ibrahim ProfileHub**। এখানে আপনি পাবেন:\n- **অফিশিয়াল সিভি ও ডিজিটাল ভিজিটিং কার্ড** (PDF, PNG, VCF ডাউনলোড)\n- **RNI Graphics সার্ভিস, ডেলিভার্ড স্যাম্পল ও প্যাকেজ বুকিং**\n- **টিম পরিচিতি, রিভিউ ও গ্যালারি**\n- **অনলাইন Zoom / অফলাইন মিটিং সিডিউল ও ২৪/৭ সাপোর্ট**\nকোনটি নিয়ে সাহায্য করব বলুন!`
+          : `${salamPrefixOnly}Happy to help! This is **Md. Ibrahim's official Ibrahim ProfileHub**, featuring his **CV & Visiting Card downloads**, **RNI Graphics services & packages**, **team & gallery**, and **Zoom/in-person meeting scheduling**. What can I help you find?`,
+      actions: [
+        {
+          label: replyLang === 'bn' ? 'সিভি দেখুন' : 'View Official CV',
+          type: 'view-cv',
+        },
+        {
+          label: replyLang === 'bn' ? 'সার্ভিস ও প্যাকেজ' : 'Packages & Rates',
+          type: 'scroll',
+          targetId: 'packages',
+        },
+      ],
+    };
+  }
+
+  if (isCasualFun && !hasSubstantiveTopic) {
+    const wantsWeather = /weather|আবহাওয়া/.test(q);
+    return {
+      directMatch: true,
+      text:
+        replyLang === 'bn'
+          ? wantsWeather
+            ? `এই মুহূর্তে লাইভ আবহাওয়া দেখার সুবিধা আমার কাছে নেই, তবে চট্টগ্রামে ইব্রাহিমের ২৪/৭ অনলাইন ও রিমোট সাপোর্ট যেকোনো আবহাওয়াতেই চালু আছে! সার্ভিস বা সিভি নিয়ে কিছু জানতে চান?`
+            : `দারুণ অনুরোধ! ছোট্ট একটা বাস্তব গল্প বলি—২০১৬ সালে কম্পিউটার নিয়ে কৌতূহল থেকেই শুরু করে মোঃ ইব্রাহিম আজ **RNI Graphics**-এর মাধ্যমে বহু ব্র্যান্ডের ডিজাইন, ভিডিও ও ওয়েবসাইট তৈরি করছেন। এবার আপনার প্রজেক্ট বা প্রশ্নের কথা বলুন!`
+          : wantsWeather
+            ? `I don't have live weather access here, though Ibrahim's 24/7 digital desk and remote services run smoothly rain or shine! Want to check his CV or packages?`
+            : `Here's a true mini-story: starting from IT curiosity back in 2016, Md. Ibrahim grew **RNI Graphics** into a hands-on creative & web studio serving brands across Chattogram. Tell me about your project or question!`,
+      actions: [
+        {
+          label: replyLang === 'bn' ? 'গ্যালারি দেখুন' : 'View Gallery',
+          type: 'scroll',
+          targetId: 'gallery',
+        },
+      ],
+    };
+  }
+
+  if (isFarewell && !hasSubstantiveTopic) {
+    return {
+      directMatch: true,
+      text:
+        replyLang === 'bn'
+          ? `আল্লাহ হাফেজ! আসসালামু আলাইকুম। যেকোনো প্রয়োজনে ২৪/৭ হটলাইন (**${data.contact.serviceHotlines24x7[0]}**) বা হোয়াটসঅ্যাপে যেকোনো সময় যোগাযোগ করবেন। আপনার সময় শুভ হোক।`
+          : `Allah Hafiz! Assalamu Alaikum. Reach out anytime at our 24/7 line (**${data.contact.serviceHotlines24x7[0]}**) or WhatsApp—wishing you a wonderful day ahead.`,
+      actions: [
+        {
+          label: replyLang === 'bn' ? 'হোয়াটসঅ্যাপে যোগাযোগ' : 'Chat on WhatsApp',
+          type: 'whatsapp',
+          href: waHref,
+        },
+      ],
+    };
+  }
+
+  if (isLanguageCapability && !hasSubstantiveTopic) {
+    return {
+      directMatch: true,
+      text:
+        replyLang === 'bn'
+          ? `${salamPrefixOnly}অবশ্যই, আমি **বাংলা ও ইংরেজি—দুই ভাষাতেই** লাইভ চ্যাট ও ২৪/৭ ভয়েস কলে কথা বলতে পারি। আপনার সুবিধামতো বাংলায়, বাংলিশে বা ইংরেজিতে যেকোনো প্রশ্ন করতে পারেন!`
+          : `${salamPrefixOnly}Yes! I support both **English and Bengali (Bangla)** in Live Chat and 24/7 Voice Calls. Feel free to write or speak in whichever language is most comfortable for you.`,
+      actions: [
+        {
+          label: replyLang === 'bn' ? 'Zoom / অফলাইন মিটিং' : 'Book Meeting',
+          type: 'scroll',
+          targetId: 'schedule',
+        },
+        {
+          label: replyLang === 'bn' ? 'হোয়াটসঅ্যাপে যোগাযোগ' : 'WhatsApp Now',
+          type: 'whatsapp',
+          href: waHref,
+        },
+      ],
+    };
+  }
+
+  if (isWhatDoYouDo && !hasSubstantiveTopic) {
+    return {
+      directMatch: true,
+      text:
+        replyLang === 'bn'
+          ? `${salamPrefixOnly}আমি **${resolvedAssistant}**, মোঃ ইব্রাহিমের ২৪/৭ অ্যাসিস্ট্যান্ট। আমি ইব্রাহিমের **সিভি দেখানো ও ডাউনলোড**, **RNI Graphics সার্ভিস ও প্যাকেজ রেট**, **বিকাশ/নগদ বুকিং ও রিসিপ্ট**, **টিম পরিচিতি**, এবং **Zoom বা অফলাইন মিটিং সিডিউল** করতে সরাসরি সাহায্য করি।`
+          : `${salamPrefixOnly}I am **${resolvedAssistant}**, Md. Ibrahim's 24/7 assistant. I help visitors explore his **official CV**, **RNI Graphics services & package rates**, **bKash/Nagad booking & receipts**, **team roster**, and **Zoom or in-person meeting scheduling**.`,
+      actions: [
+        {
+          label: replyLang === 'bn' ? 'সিভি দেখুন' : 'View Official CV',
+          type: 'view-cv',
+        },
+        {
+          label: replyLang === 'bn' ? 'প্যাকেজ ও রেট' : 'Packages & Rates',
+          type: 'scroll',
+          targetId: 'packages',
+        },
+      ],
+    };
+  }
+
+  if (isJokeRequest && !hasSubstantiveTopic) {
+    return {
+      directMatch: true,
+      text:
+        replyLang === 'bn'
+          ? `${salamPrefixOnly}একটি হালকা মজার কথা বলি—এক ডিজাইনার ক্লায়েন্টকে বলল, "লোগোটা একটু বড় করে দিই?" ক্লায়েন্ট বলল, "একদম! তবে যেন মিনিমালিস্ট আর খালিও লাগে!" 😄 এবার বলুন, ইব্রাহিমের সার্ভিস, সিভি বা মিটিং নিয়ে কীভাবে সাহায্য করতে পারি?`
+          : `${salamPrefixOnly}Here's a quick clean design joke: A client asks a designer, "Can you make the logo bigger... while keeping it minimalist and full of empty space?" 😄 Whenever you're ready, ask me anything about Ibrahim's CV, services, or booking!`,
+      actions: [
+        {
+          label: replyLang === 'bn' ? 'সার্ভিস ও প্যাকেজ' : 'Explore Packages',
+          type: 'scroll',
+          targetId: 'packages',
+        },
+      ],
+    };
+  }
+
+  if (isGeneralAiExplain) {
+    return {
+      directMatch: true,
+      text:
+        replyLang === 'bn'
+          ? `${salamPrefixOnly}**AI (কৃত্রিম বুদ্ধিমত্তা)** হলো এমন প্রযুক্তি যা মানুষের মতো ভাষা বোঝা, তথ্য বিশ্লেষণ, ডিজাইন আইডিয়া ও কাজের গতি বাড়াতে সাহায্য করে। মোঃ ইব্রাহিম আধুনিক AI টুল ব্যবহার করে দ্রুত ও নিখুঁত ওয়েবসাইট, ডিজাইন এবং বিজনেস অটোমেশন তৈরি করেন—যার একটি বাস্তব উদাহরণ এই **Ibrahim's Instant Desk**!`
+          : `${salamPrefixOnly}**AI (Artificial Intelligence)** is technology that understands language, analyzes information, and accelerates creative and technical workflows. Md. Ibrahim uses modern AI workflows to deliver websites, design assets, and business automation faster—just like this **Ibrahim's Instant Desk**!`,
+      actions: [
+        {
+          label: replyLang === 'bn' ? 'প্যাকেজ দেখুন' : 'View Packages',
+          type: 'scroll',
+          targetId: 'packages',
+        },
+      ],
+    };
+  }
+
+  if (isWhoMadeSite) {
+    return {
+      directMatch: true,
+      text:
+        replyLang === 'bn'
+          ? `${salamPrefixOnly}এই **Ibrahim ProfileHub** ওয়েবসাইট ও ২৪/৭ লাইভ ডেস্কটি তৈরি করেছেন **মোঃ ইব্রাহিম** (**RNI Graphics**-এর প্রতিষ্ঠাতা, ন্যাশনাল পলিটেকনিক কলেজ — CST)। আপনি চাইলে তার মতো আধুনিক ওয়েবসাইট ও পোর্টফোলিও নিজের ব্যবসার জন্যও তৈরি করে নিতে পারেন!`
+          : `${salamPrefixOnly}This **Ibrahim ProfileHub** portfolio and 24/7 live desk was created by **Md. Ibrahim** (Founder of **RNI Graphics**, CST at National Polytechnic College). You can also commission a modern website or landing page like this for your own business!`,
+      actions: [
+        {
+          label: replyLang === 'bn' ? 'সার্ভিস ও প্যাকেজ' : 'Explore Packages',
+          type: 'scroll',
+          targetId: 'packages',
+        },
+        {
+          label: replyLang === 'bn' ? 'সিভি দেখুন' : 'View Official CV',
+          type: 'view-cv',
+        },
+      ],
+    };
+  }
+
+  if (isTeamQuery) {
+    const members = data.teamMembers ?? [];
+    const rosterBn = members
+      .slice(0, 6)
+      .map((m) => `- **${m.name.bn}** — ${m.role.bn}`)
+      .join('\n');
+    const rosterEn = members
+      .slice(0, 6)
+      .map((m) => `- **${m.name.en}** — ${m.role.en}`)
+      .join('\n');
+    return {
+      directMatch: true,
+      text:
+        replyLang === 'bn'
+          ? `${warmPrefix}**মোঃ ইব্রাহিমের (RNI Graphics) টিম মেম্বাররা:**\n${rosterBn || '- **মোঃ ইব্রাহিম** — প্রতিষ্ঠাতা ও টিম লিড'}\nপোর্টফোলিওর **Team** সেকশনে স্লাইড করে সবার বিস্তারিত দেখতে পারবেন।`
+          : `${warmPrefix}**Md. Ibrahim's (RNI Graphics) Team:**\n${rosterEn || '- **Md. Ibrahim** — Founder & Team Lead'}\nScroll to the **Team** slider to explore every member's specialty.`,
+      actions: [
+        {
+          label: replyLang === 'bn' ? 'টিম সেকশন দেখুন' : 'View Team Section',
+          type: 'scroll',
+          targetId: 'team',
+        },
+        {
+          label: replyLang === 'bn' ? 'হোয়াটসঅ্যাপে যোগাযোগ' : 'Chat on WhatsApp',
+          type: 'whatsapp',
+          href: waHref,
+        },
+      ],
+    };
+  }
+
+  if (isGithubOrWebsiteLinks) {
+    return {
+      directMatch: true,
+      text:
+        replyLang === 'bn'
+          ? `${warmPrefix}**অফিশিয়াল পোর্টফোলিও ও ভিজিটিং কার্ড লিংক:**\n- এই ওয়েবসাইটেই **সিভি**, **ডিজিটাল ভিজিটিং কার্ড**, **সার্ভিস বুকিং ও রিসিপ্ট**, **গ্যালারি** এবং **মিটিং সিডিউল** সব একসাথে আছে।\n- **YouTube:** ${data.contact.youtubeChannel || 'Official Channel'}\n- **Facebook Page:** ${data.contact.facebookRniGraphicsPage || data.contact.facebook}\n- **LinkedIn:** ${data.contact.linkedin}`
+          : `${warmPrefix}**Official Portfolio & Verified Links:**\n- Everything—**CV**, **Digital Visiting Card**, **Service Booking & Receipts**, **Gallery**, and **Scheduler**—is accessible right here on Ibrahim ProfileHub.\n- **YouTube:** ${data.contact.youtubeChannel || 'Official Channel'}\n- **Facebook Page:** ${data.contact.facebookRniGraphicsPage || data.contact.facebook}\n- **LinkedIn:** ${data.contact.linkedin}`,
+      actions: [
+        {
+          label: replyLang === 'bn' ? 'ভিজিটিং কার্ড' : 'Visiting Card',
+          type: 'scroll',
+          targetId: 'visiting-card',
+        },
+        {
+          label: replyLang === 'bn' ? 'হোয়াটসঅ্যাপে যোগাযোগ' : 'WhatsApp Now',
+          type: 'whatsapp',
+          href: waHref,
+        },
+      ],
+    };
+  }
+
   if (isThanks && !hasSubstantiveTopic) {
     return {
+      directMatch: true,
       text:
         replyLang === 'bn'
           ? `আপনাকেও অসংখ্য ধন্যবাদ! যেকোনো প্রয়োজনে কিংবা সরাসরি কথা বলতে ২৪/৭ হটলাইন (**${data.contact.serviceHotlines24x7[0]}**) বা হোয়াটসঅ্যাপে যেকোনো সময় নক করতে পারেন। আপনার দিনটি শুভ হোক।`
@@ -3250,6 +3645,28 @@ export function generateInstantSupportReply(
         },
         {
           label: replyLang === 'bn' ? 'হোয়াটসঅ্যাপে আলোচনা' : 'Discuss on WhatsApp',
+          type: 'whatsapp',
+          href: waHref,
+        },
+      ],
+    };
+  }
+
+  if (isLocationBio && !isPersonalFamilyBio) {
+    return {
+      directMatch: true,
+      text:
+        replyLang === 'bn'
+          ? `${warmPrefix}**অফিস ও অবস্থান (Md. Ibrahim · RNI Graphics):**\n- **বর্তমান অবস্থান:** ${data.profile.presentAddress.bn}\n- **স্থায়ী ঠিকানা:** ${data.profile.permanentAddress.bn}\n- **সাক্ষাৎ ও কাজ:** হালিশহর, আগ্রাবাদ, জিইসি ও নাসিরাবাদসহ চট্টগ্রামে সরাসরি দেখা/অন-সাইট কাজ করা যায়, এবং সারা দেশ ও বিদেশে ২৪/৭ অনলাইন ও রিমোট সেবা চালু আছে।`
+          : `${warmPrefix}**Location & Office (Md. Ibrahim · RNI Graphics):**\n- **Base Location:** ${data.profile.presentAddress.en}\n- **Permanent Address:** ${data.profile.permanentAddress.en}\n- **Meetings & Delivery:** Available for in-person meetings across Chattogram (Halishahar, Agrabad, GEC, Nasirabad) as well as 24/7 online Zoom & remote delivery worldwide.`,
+      actions: [
+        {
+          label: replyLang === 'bn' ? 'Zoom / অফলাইন মিটিং' : 'Book Meeting',
+          type: 'scroll',
+          targetId: 'schedule',
+        },
+        {
+          label: replyLang === 'bn' ? 'হোয়াটসঅ্যাপে যোগাযোগ' : 'Chat on WhatsApp',
           type: 'whatsapp',
           href: waHref,
         },
@@ -3621,6 +4038,27 @@ export function generateInstantSupportReply(
     };
   }
 
+  if (userSaidWalaikum && !userSaidSalam && !hasSubstantiveTopic) {
+    return {
+      directMatch: true,
+      text:
+        replyLang === 'bn'
+          ? `ধন্যবাদ! আমি **${resolvedAssistant}** বলছি। বলুন, আজ ইব্রাহিমের প্রোফাইল, সার্ভিস, সিভি কিংবা Zoom ও অফলাইন মিটিং—কোন বিষয়ে সাহায্য করতে পারি?`
+          : `Thank you! I am **${resolvedAssistant}**. How can I help you today with Ibrahim's profile, services, CV, or scheduling a Zoom/offline meeting?`,
+      actions: [
+        {
+          label: replyLang === 'bn' ? 'সিভি দেখুন' : 'View Official CV',
+          type: 'view-cv',
+        },
+        {
+          label: replyLang === 'bn' ? 'Zoom / অফলাইন মিটিং' : 'Book Zoom / Offline Meeting',
+          type: 'scroll',
+          targetId: 'schedule',
+        },
+      ],
+    };
+  }
+
   if (isGreeting) {
     return {
       directMatch: true,
@@ -3680,7 +4118,7 @@ export function generateInstantSupportReply(
     if (bestFaq && bestFaqScore >= 4) {
       return {
         directMatch: true,
-        text: bestFaq.answer[replyLang],
+        text: `${salamPrefixOnly}${bestFaq.answer[replyLang]}`,
         actions: [
           {
             label: replyLang === 'bn' ? 'Zoom / অফলাইন মিটিং' : 'Book Meeting',
@@ -3716,8 +4154,8 @@ export function generateInstantSupportReply(
         directMatch: true,
         text:
           replyLang === 'bn'
-            ? `**${bestService.title.bn}:** ${bestService.summary.bn}\n- ${bestService.deliverables.bn.join('\n- ')}`
-            : `**${bestService.title.en}:** ${bestService.summary.en}\n- ${bestService.deliverables.en.join('\n- ')}`,
+            ? `${salamPrefixOnly}**${bestService.title.bn}:** ${bestService.summary.bn}\n- ${bestService.deliverables.bn.join('\n- ')}`
+            : `${salamPrefixOnly}**${bestService.title.en}:** ${bestService.summary.en}\n- ${bestService.deliverables.en.join('\n- ')}`,
         actions: [
           {
             label: replyLang === 'bn' ? 'প্যাকেজ ও বুকিং দেখুন' : 'View Packages & Booking',
@@ -3778,7 +4216,7 @@ export function generateInstantSupportReply(
     if (bestExtra && bestExtraScore >= 4) {
       return {
         directMatch: true,
-        text: replyLang === 'bn' ? bestExtra.bnText : bestExtra.enText,
+        text: `${salamPrefixOnly}${replyLang === 'bn' ? bestExtra.bnText : bestExtra.enText}`,
         actions: [
           ...(bestExtra.targetId
             ? [
@@ -3807,8 +4245,8 @@ export function generateInstantSupportReply(
     directMatch: false,
     text:
       replyLang === 'bn'
-        ? `অবশ্যই সাহায্য করছি! আমি **${resolvedAssistant}** (${data.profile.name.bn}-এর অ্যাসিস্ট্যান্ট)। ইব্রাহিমের প্রোফাইল (CST, RNI Graphics), ডিজাইন-ভিডিও-ওয়েব সেবা, প্যাকেজ রেট, বিকাশ/নগদ বুকিং ও সিভি সম্পর্কে যেকোনো প্রশ্ন করতে পারেন, কিংবা **Zoom বা অফলাইনে সরাসরি মিটিং**-এর আমন্ত্রণ পাঠাতে পারেন অথবা ২৪/৭ হটলাইন (**${data.contact.serviceHotlines24x7[0]}**) ও হোয়াটসঅ্যাপে যোগাযোগ করতে পারেন।`
-        : `I'd be happy to help with that! I'm **${resolvedAssistant}**, assisting **${data.profile.name.en}**. Ask me anything about his background (NPC CST, RNI Graphics), service packages, bKash/Nagad booking, or official CV—or send a **Zoom or Offline Meeting** invite or reach our 24/7 line at **${data.contact.serviceHotlines24x7[0]}**.`,
+        ? `${salamPrefixOnly}অবশ্যই সাহায্য করছি! আমি **${resolvedAssistant}** (${data.profile.name.bn}-এর অ্যাসিস্ট্যান্ট)। ইব্রাহিমের প্রোফাইল (CST, RNI Graphics), ডিজাইন-ভিডিও-ওয়েব সেবা, প্যাকেজ রেট, বিকাশ/নগদ বুকিং ও সিভি সম্পর্কে যেকোনো প্রশ্ন করতে পারেন, কিংবা **Zoom বা অফলাইনে সরাসরি মিটিং**-এর আমন্ত্রণ পাঠাতে পারেন অথবা ২৪/৭ হটলাইন (**${data.contact.serviceHotlines24x7[0]}**) ও হোয়াটসঅ্যাপে যোগাযোগ করতে পারেন।`
+        : `${salamPrefixOnly}I'd be happy to help with that! I'm **${resolvedAssistant}**, assisting **${data.profile.name.en}**. Ask me anything about his background (NPC CST, RNI Graphics), service packages, bKash/Nagad booking, or official CV—or send a **Zoom or Offline Meeting** invite or reach our 24/7 line at **${data.contact.serviceHotlines24x7[0]}**.`,
     actions: [
       {
         label: replyLang === 'bn' ? 'সিভি দেখুন' : 'View Official CV',
@@ -3851,14 +4289,13 @@ export function generateHumanVoiceCallReply(
 ): SupportReply {
   const normalizedQuery = normalizeBanglaUnicode(query);
   const replyLang = detectConversationLanguage(normalizedQuery, lang);
-  const resolvedAssistant =
-    assistantName?.trim() || CHAT_ASSISTANT_PERSONAS[0].name[replyLang];
+  const resolvedAssistant = resolveAssistantNameForLang(assistantName, replyLang);
   const q = normalizedQuery.toLowerCase();
   const baseReply = generateInstantSupportReply(query, replyLang, data, resolvedAssistant);
 
   let naturalText = '';
   let directMatch = baseReply.directMatch !== false;
-  if (/bkash|nagad|01752736311|send\s*money|trxid|receipt|payment\s*(verify|safe)|বিকাশ|নগদ|রিসিপ্ট|রসিদ|অগ্রিম|পেমেন্ট/i.test(q)) {
+  if (/bkash|nagad|01752736311|send\s*money|trxid|receipt|\bpayment\b|\bpay\b|\badvance\b|payment\s*(?:verify|safe)|বিকাশ|নগদ|রিসিপ্ট|রসিদ|অগ্রিম|পেমেন্ট|টাকা\s*কিভাবে/i.test(q)) {
     directMatch = true;
     naturalText =
       replyLang === 'bn'
@@ -3876,6 +4313,35 @@ export function generateHumanVoiceCallReply(
       replyLang === 'bn'
         ? `মোহাম্মদ ইব্রাহিম স্বল্প নোটিশে বা অবিলম্বে চট্টগ্রামে সরাসরি অফিসে কিংবা রিমোটে যোগ দিতে প্রস্তুত। কম্পিউটার সায়েন্স পটভূমি, হিসাব-নিকাশ ও দ্রুত ডিজিটাল কাজ তার মূল শক্তি।`
         : `Mohammad Ibrahim can join immediately in Chattogram on-site or remotely, offering Computer Science training, fast bilingual typing, accounts, and creative delivery.`;
+  } else if (/\bfather\b|\bmother\b|\bparent\b|\bblood\b|\bage\b|\bborn\b|\bbirthday\b|\bbaba\b|\babbu\b|\bammu\b|\bboyos\b|বাবা|পিতা|মাতা|মায়ের|মায়ের|বাবার|রক্ত|বয়স|জন্ম/i.test(q)) {
+    directMatch = true;
+    naturalText =
+      replyLang === 'bn'
+        ? `জানিয়ে দিচ্ছি, মোহাম্মদ ইব্রাহিমের জন্ম চব্বিশে এপ্রিল দুই হাজার সাত এবং রক্তের গ্রুপ ও পজিটিভ। বাবার নাম নাছির মিয়া আর মায়ের নাম রোকছানা বেগম। বর্তমানে হালিশহর বি-ব্লক চট্টগ্রামে থাকেন, স্থায়ী ঠিকানা সন্দ্বীপ।`
+        : `Mohammad Ibrahim was born on 24 April 2007 with blood group O positive. His father is Nasir Mia and mother is Roksana Begum, and he lives in Halishahar B-Block, Chattogram.`;
+  } else if (/office\s*(?:kothay|location|address)|where\s+is\s+(?:your|the|his)\s+(?:office|home|location|address)|\blocation\b|\baddress\b|সন্দ্বীপ|হালিশহর|অফিস\s*কোথায়|লোকেশন|ঠিকানা/i.test(q)) {
+    directMatch = true;
+    naturalText =
+      replyLang === 'bn'
+        ? `মোহাম্মদ ইব্রাহিমের অবস্থান হালিশহর বি-ব্লক, চট্টগ্রাম এবং স্থায়ী ঠিকানা সন্দ্বীপ। চট্টগ্রামে সরাসরি দেখা বা অন-সাইট কাজ করা যায়, আর সারা দেশে চব্বিশ ঘণ্টা রিমোট সেবা চালু আছে।`
+        : `Mohammad Ibrahim is based in Halishahar B-Block, Chattogram, with permanent roots in Sandwip. In-person meetings work across Chattogram, and remote delivery is available 24/7 worldwide.`;
+  } else if (/rate|price|\bcost\b|salary|package|logo|discount|koto|taka|দাম|টাকা|বেতন|বাজেট|রেট|ডেলিভারি|প্যাকেজ|লোগো/i.test(q)) {
+    directMatch = true;
+    naturalText =
+      replyLang === 'bn'
+        ? `রেডি প্যাকেজে লোগো ১ হাজার ২০০ টাকা, ফেসবুক পেজ ১ হাজার ৮০০ টাকা ও ওয়েবসাইট ১৪ হাজার ৫০০ টাকা। সাধারণত গ্রাফিক্স চব্বিশ ঘণ্টায়, ভিডিও এক থেকে দুই দিনে আর ওয়েবসাইট দুই থেকে চার দিনে ডেলিভারি দেওয়া হয়।`
+        : `Ready packages start at 1,200 Taka for a logo, 1,800 Taka for Facebook page setup, and 14,500 Taka for websites. Graphics take 24 hours, videos one to two days, and websites two to four days.`;
+  } else if (/\bteam\b|\bmembers?\b|\bstaff\b|টিম|সদস্য|মেম্বার|কারা\s*কাজ\s*করে/i.test(q)) {
+    directMatch = true;
+    const otherNames = (data.teamMembers ?? [])
+      .filter((m) => !/ibrahim|ইব্রাহিম/i.test(`${m.name.en} ${m.name.bn}`))
+      .slice(0, 4)
+      .map((m) => m.name[replyLang])
+      .join(', ');
+    naturalText =
+      replyLang === 'bn'
+        ? `আর এন আই গ্রাফিক্সের নেতৃত্বে আছেন মোহাম্মদ ইব্রাহিম, সাথে কাজ করছেন ${otherNames || 'দক্ষ ডিজাইনার ও ডেভেলপার টিম'}। পোর্টফোলিওর টিম সেকশনে সবার পরিচিতি দেখতে পারবেন।`
+        : `RNI Graphics is led by Mohammad Ibrahim alongside ${otherNames || 'a dedicated creative and technical team'}. Check the Team slider on the page to see everyone's role.`;
   } else if (/skill|software|tool|photoshop|illustrator|premiere|capcut|canva|দক্ষতা|সফটওয়্যার|টুলস/i.test(q)) {
     directMatch = true;
     naturalText =
@@ -3888,19 +4354,13 @@ export function generateHumanVoiceCallReply(
       replyLang === 'bn'
         ? `অবশ্যই, পোর্টফোলিওর মিটিং সিডিউল থেকেই সরাসরি অনলাইন জুম মিটিং কিংবা চট্টগ্রামে অফলাইনে সরাসরি সাক্ষাতের আমন্ত্রণ পাঠাতে পারবেন। কোনটা আপনার জন্য সুবিধাজনক, জুম না সরাসরি দেখা?`
         : `Certainly! You can send an invitation right from the scheduler for either an online Zoom meeting or an offline in-person meeting. Which format works better for you?`;
-  } else if (/father|mother|parent|blood|age|born|birthday|baba|abbu|ammu|বাবা|পিতা|মাতা|মায়ের|মায়ের|বাবার|রক্ত|বয়স|জন্ম|সন্দ্বীপ|হালিশহর|ঠিকানা/i.test(q)) {
-    directMatch = true;
-    naturalText =
-      replyLang === 'bn'
-        ? `জানিয়ে দিচ্ছি, মোহাম্মদ ইব্রাহিমের জন্ম চব্বিশে এপ্রিল দুই হাজার সাত এবং রক্তের গ্রুপ ও পজিটিভ। বাবার নাম নাছির মিয়া আর মায়ের নাম রোকছানা বেগম। বর্তমানে হালিশহর বি-ব্লক চট্টগ্রামে থাকেন, স্থায়ী ঠিকানা সন্দ্বীপ।`
-        : `Mohammad Ibrahim was born on 24 April 2007 with blood group O positive. His father is Nasir Mia and mother is Roksana Begum, and he lives in Halishahar B-Block, Chattogram.`;
-  } else if (/e-?commerce|order|page|ই-?কমার্স|অর্ডার|পেইজ|পেজ|ইনবক্স|কুরিয়ার/i.test(q)) {
+  } else if (/e-?commerce|\border\b|page\s*(?:support|admin|moderation)|ই-?কমার্স|অর্ডার|ইনবক্স|কুরিয়ার/i.test(q)) {
     directMatch = true;
     naturalText =
       replyLang === 'bn'
         ? `অবশ্যই, ই-কমার্স ও পেজ সাপোর্টের জন্য আমরা দ্রুত অর্ডার নেওয়া, কনফার্মেশন কল, ইনবক্স সামলানো এবং কুরিয়ার সমন্বয়—সবকিছুই গুছিয়ে করে দিই।`
         : `Sure thing! For e-commerce and page management, we handle order intake, confirmation calls, quick inbox replies, and courier coordination.`;
-  } else if (/cv|resume|বায়োডাটা|সিভি/i.test(q)) {
+  } else if (/\bcv\b|resume|বায়োডাটা|সিভি/i.test(q)) {
     directMatch = true;
     naturalText =
       replyLang === 'bn'
@@ -3918,12 +4378,6 @@ export function generateHumanVoiceCallReply(
       replyLang === 'bn'
         ? `নিশ্চয়ই, আমরা বিজনেস ওয়েবসাইট, গ্রাফিক ডিজাইন, প্রোমোশনাল ভিডিও এডিটিং, ই-কমার্স পেজ ম্যানেজমেন্ট ও অফিস আইটি সাপোর্ট সেবা দিয়ে থাকি। কোন কাজটি নিয়ে জানতে চান?`
         : `We provide business websites, corporate graphic design, promotional video editing, e-commerce page operations, and IT support. Which service can I share details on?`;
-  } else if (/rate|price|cost|salary|package|logo|discount|দাম|টাকা|বেতন|বাজেট|রেট|সময়|ডেলিভারি|প্যাকেজ|লোগো/i.test(q)) {
-    directMatch = true;
-    naturalText =
-      replyLang === 'bn'
-        ? `রেডি প্যাকেজে লোগো ১ হাজার ২০০ টাকা, ফেসবুক পেজ ১ হাজার ৮০০ টাকা ও ওয়েবসাইট ১৪ হাজার ৫০০ টাকা। সাধারণত গ্রাফিক্স চব্বিশ ঘণ্টায়, ভিডিও এক থেকে দুই দিনে আর ওয়েবসাইট দুই থেকে চার দিনে ডেলিভারি দেওয়া হয়।`
-        : `Ready packages start at 1,200 Taka for a logo, 1,800 Taka for Facebook page setup, and 14,500 Taka for websites. Graphics take 24 hours, videos one to two days, and websites two to four days.`;
   } else if (/contact|phone|whatsapp|hotline|হোয়াটসঅ্যাপ|নাম্বার|যোগাযোগ|হটলাইন/i.test(q)) {
     directMatch = true;
     naturalText =
@@ -4841,4 +5295,69 @@ export function buildInterviewShareText(
     ...(ytUrl ? [`YouTube Channel: ${ytUrl}`] : []),
     `Direct Contact: ${data.contact.whatsappPrimary} | Email: ${data.contact.email}`,
   ].join('\n');
+}
+
+export type VoiceSpeedOption = 0.9 | 1 | 1.12;
+
+export function clampVoiceSpeed(speed: number): VoiceSpeedOption {
+  if (speed <= 0.94) return 0.9;
+  if (speed >= 1.07) return 1.12;
+  return 1;
+}
+
+export function getDeskQuickTopics(lang: Language): string[] {
+  return lang === 'bn'
+    ? [
+        'সিভি দেখুন',
+        'সেবা ও প্যাকেজ',
+        'ইন্টারভিউ সিডিউল',
+        'পেমেন্ট (বিকাশ/নগদ)',
+        'কাজের নমুনা',
+        'যোগাযোগ তথ্য',
+      ]
+    : [
+        'View CV',
+        'Services & Rates',
+        'Book Interview',
+        'Payment (bKash/Nagad)',
+        'Work Samples',
+        'Contact Info',
+      ];
+}
+
+export function getDeskQuickFollowUps(lastQuery: string, lang: Language): string[] {
+  const q = normalizeBanglaUnicode(lastQuery || '').toLowerCase().trim();
+  if (!q) return getDeskQuickTopics(lang).slice(0, 4);
+
+  if (/(price|pricing|rate|cost|package|budget|fee|টাকা|দাম|রেট|খরচ|প্যাকেজ|কত|kom)/i.test(q)) {
+    return lang === 'bn'
+      ? ['পেমেন্ট (বিকাশ/নগদ)', 'কাজের নমুনা', 'ইন্টারভিউ সিডিউল']
+      : ['Payment (bKash/Nagad)', 'Work Samples', 'Book Interview'];
+  }
+  if (/(bkash|nagad|pay|payment|send money|trx|advance|বিকাশ|নগদ|পেমেন্ট|অ্যাডভান্স)/i.test(q)) {
+    return lang === 'bn'
+      ? ['সেবা ও প্যাকেজ', 'যোগাযোগ তথ্য', 'ইন্টারভিউ সিডিউল']
+      : ['Services & Rates', 'Contact Info', 'Book Interview'];
+  }
+  if (/(cv|resume|bio|biodata|education|study|diploma|সিভি|পড়াশোনা|শিক্ষা)/i.test(q)) {
+    return lang === 'bn'
+      ? ['দক্ষতা সম্পর্কে', 'ইন্টারভিউ সিডিউল', 'চাকরির অভিজ্ঞতা']
+      : ['Ask About Skills', 'Book Interview', 'Work Samples'];
+  }
+  if (/(meeting|zoom|schedule|interview|call|মিটিং|সিডিউল|ইন্টারভিউ|জুম|কল)/i.test(q)) {
+    return lang === 'bn'
+      ? ['অফিস ঠিকানা কোথায়?', 'যোগাযোগ তথ্য', 'সিভি দেখুন']
+      : ['Office Location', 'Contact Info', 'View CV'];
+  }
+  if (/(service|design|video|edit|web|app|page|rni|সার্ভিস|ডিজাইন|ভিডিও|ওয়েব|পেজ)/i.test(q)) {
+    return lang === 'bn'
+      ? ['সেবা ও প্যাকেজ', 'কাজের নমুনা', 'পেমেন্ট (বিকাশ/নগদ)']
+      : ['Services & Rates', 'Work Samples', 'Payment (bKash/Nagad)'];
+  }
+  if (/(team|founder|owner|who|টিম|কে কে|প্রতিষ্ঠাতা)/i.test(q)) {
+    return lang === 'bn'
+      ? ['সেবা ও প্যাকেজ', 'কাজের নমুনা', 'যোগাযোগ তথ্য']
+      : ['Services & Rates', 'Work Samples', 'Contact Info'];
+  }
+  return getDeskQuickTopics(lang).slice(0, 4);
 }

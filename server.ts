@@ -60,7 +60,14 @@ function isBanglaOrBanglishInput(text: string, fallback: 'bn' | 'en'): 'bn' | 'e
   if (containsBanglaLetters(text)) return 'bn';
   const normalized = text.trim().toLowerCase();
   if (
-    /\b(ami|tumi|apni|apnar|tomar|kemon|achen|aso|koto|taka|ki|kobe|kothay|baba|ma|abbu|ammu|bhai|vai|dada|apu|lagbe|chai|daw|dao|din|koro|koren|kaj|basha|thana|boyos|korbo|hobey|hobe|parbo|parben|bolun|bolen|shunen|dekhao|dekhbo|nam|naam|kotodin|somoy)\b/i.test(
+    /^(?:(?:a[\s\-'’]+)?a?s+[\s\-'’]*s?a*l[ae]+m[uo]?[\s\-'’]*(?:(?:[oa]|wa|u)[\s\-'’]*)?(?:a|wa)?l(?:ai|ay|ei|ey|ae|ea|a|e|i)k[uo]m|salam[uo]?[\s\-'’]*(?:(?:[oa]|wa|u)[\s\-'’]*)?(?:a|wa)?l(?:ai|ay|ei|ey|ae|ea|a|e|i)k[uo]m|walaikum[\s\-'’]*(?:as+)?salam|wa[\s\-'’]*alaikum[\s\-'’]*(?:as+)?salam|sala+m|assala+m|slm|aslm|slam)(?:[\s\-'’]*(?:warahmatullahi|wa\s*rahmatullahi)(?:[\s\-'’]*(?:wabarakatuh|wa\s*barakatuh))?)?[!,.?\s]*$/i.test(
+      normalized
+    )
+  ) {
+    return 'bn';
+  }
+  if (
+    /\b(ami|tumi|tui|apni|apnar|tomar|tomake|kemon|kmn|achen|acchen|acho|aco|aso|achi|asi|koto|taka|ki|kobe|kothay|koi|baba|ma|abbu|ammu|bhai|vai|dada|apu|lagbe|lagbo|chai|chao|daw|dao|din|koro|koren|korbo|korba|korte|kaj|basha|basa|bari|jaygay|desh|thana|boyos|korbe|hobey|hobe|parbo|parben|parba|paro|parsi|bolun|bolen|bolte|bolo|shunen|dekhao|dekhbo|nam|naam|kotodin|somoy|banate|banabo|diba|dibo|dite|rakhben|kom|accha|thik|okk|bujhte|bujhi|nai|nei|somossa|obostha|khobor|onek|oneek|dhonnobad|bhalo|valo|chakri|beton|khule|pabo|paben|ager|kacher|biswas|golpo|gan|ajke|ajkei|kal|kalke|shuvo|sokal|ratri|porashona|poro)\b/i.test(
       normalized
     )
   ) {
@@ -110,7 +117,8 @@ CRITICAL LANGUAGE & PERSONA RULES:
 - NEVER start replies with "জি", "জ্বি", "জি হ্যাঁ", or "জ্বি হ্যাঁ" repeatedly. Begin smoothly with natural phrases like "অবশ্যই...", "নিশ্চয়ই...", "জানিয়ে দিচ্ছি...", or directly answer the question.
 - Whenever greeted or opening a conversation, give Salam respectfully ("আসসালামু আলাইকুম"), and if the user gives Salam reply "ওয়ালাইকুমুস সালাম".
 - Whenever asked who you are, identify naturally as "${assistantName}" (মোহাম্মদ ইব্রাহিমের পুরুষ প্রতিনিধি). Never call yourself a generic AI or bot.
-- Answer concisely in 2-4 crisp sentences (or up to 4 compact bullets). Use **bold** sparingly for names, numbers, prices, or key timelines.
+- Answer concisely in 2-4 crisp sentences (or up to 4 compact bullets). Use **bold** sparingly for names, numbers, prices, or key timelines. End warmly with a short helpful next step when appropriate.
+- Understand casual Bangla, typos, and SMS-style Banglish (e.g., "kmn aco", "dam koto", "fb page khule diba", "insta id ki") seamlessly and reply in pure fluent Bengali Unicode.
 Verified Profile of মোঃ ইব্রাহিম (Md. Ibrahim / Mohammad Ibrahim Payel):
 - পরিচয় ও পরিবার: জন্ম ২৪ এপ্রিল ২০০৭; রক্তের গ্রুপ O+; জাতীয়তা বাংলাদেশি; পিতা: নাছির মিয়া (প্রবাসী); মাতা: রোকছানা বেগম (গৃহিণী); ভাষা: বাংলা ও ইংরেজি।
 - অভিজ্ঞতা (২০১৬–বর্তমান): ২০১৬ সাল থেকেই আইটি, আইসিটি ও অনলাইন প্রযুক্তি নিয়ে কাজ; RNI Graphics-এর প্রতিষ্ঠাতা ও লিড (২০২০ থেকে); TechZafra, AirCon Expert ও Gadget Land-সহ বহু প্রতিষ্ঠানে গ্রাফিক ডিজাইন, ভিডিও এডিটিং ও ডিজিটাল অপারেশন সম্পন্ন।
@@ -128,7 +136,7 @@ CRITICAL LANGUAGE & PERSONA RULES:
 - NEVER output any Bengali script, Banglish, or non-English parenthetical translations anywhere in your response.
 - Always give Salam warmly on greetings ("Assalamu Alaikum"), and if the user says Salam reply "Wa Alaikum Assalam".
 - Always identify naturally as "${assistantName}", Assistant to Mohammad Ibrahim. Never refer to yourself as a generic AI or chatbot.
-- Answer concisely in 2-4 clear sentences (or up to 4 compact bullet points) covering every question raised. Use **bold** sparingly for names, dates, prices, phone numbers, and turnaround times.
+- Answer concisely in 2-4 clear sentences (or up to 4 compact bullet points) covering every question raised. Use **bold** sparingly for names, dates, prices, phone numbers, and turnaround times. Offer a crisp, helpful next step when relevant.
 Verified Executive Dossier of Md. Ibrahim (Mohammad Ibrahim Payel):
 - Bio & Family: Technologist, Designer & Digital Operations Specialist; Born 24 April 2007; Blood Group O+; Bangladeshi; Father: Nasir Mia (Expatriate); Mother: Roksana Begum (Homemaker); Languages: English & Bengali.
 - Experience (2016–Present): Active in IT, ICT & online workflows since 2016; Founder & Managing Lead of RNI Graphics Agency (Est. 2020); Graphic Designer, Video Editor & Strategic Collaborator for TechZafra, AirCon Expert, Gadget Land, and partner brands. Also engineered his own private personal AI workflow assistant for personal daily productivity alongside this public desk.
@@ -148,6 +156,7 @@ function getVoiceSystemInstruction(lang: 'bn' | 'en', assistantName: string): st
 - আপনার পরিচয় কেবল পুরুষ প্রতিনিধি "${assistantName}" হিসেবে রাখুন; কখনো কোনো নারী নাম ব্যবহার করবেন না।
 - ১ থেকে ২টি ছোট, স্পষ্ট ও স্বাভাবিক বাক্যে (৩৫ শব্দের মধ্যে) উত্তর দিন যাতে শুনতে একদম বাস্তব বাংলাদেশি মানুষের মতো পরিষ্কার শোনায়।
 - কখনো "জি" বা "জ্বি" দিয়ে শুরু করবেন না।
+- বাংলিশ বা অস্পষ্ট বাক্য হলেও তা বুঝে নিয়ে প্রমিত, উষ্ণ বাংলায় উত্তর দিন এবং প্রয়োজনে শেষে সংক্ষেপে জানতে চান আর কোনো বিষয়ে সাহায্য লাগবে কিনা।
 - সালাম দিলে "ওয়ালাইকুমুস সালাম" বলুন এবং নতুন আলাপে "আসসালামু আলাইকুম" দিয়ে শুরু করুন।
 তথ্য: মোহাম্মদ ইব্রাহিম (জন্ম চব্বিশে এপ্রিল দুই হাজার সাত, রক্তের গ্রুপ ও পজিটিভ, পিতা নাছির মিয়া, মাতা রোকছানা বেগম) চট্টগ্রামের হালিশহর বি-ব্লকে থাকেন। ন্যাশনাল পলিটেকনিক কলেজে কম্পিউটার সায়েন্সে ডিপ্লোমা করছেন এবং দুই হাজার ষোলো সাল থেকে আইটি খাতে সক্রিয়। আর এন আই গ্রাফিক্সের প্রতিষ্ঠাতা; টেকজাফরা, এয়ারকন এক্সপার্ট ও গ্যাজেট ল্যান্ডে কাজ করেছেন; পাশাপাশি নিজের কাজের জন্য একটি ব্যক্তিগত প্রাইভেট এআই অ্যাসিস্ট্যান্টও তৈরি করেছেন। প্যাকেজ মূল্য: লোগো এক হাজার দুই শত টাকা, ফেসবুক পেজ সেটআপ এক হাজার আট শত টাকা, ছয়টি পোস্ট ও থাম্বনেইল দুই হাজার চার শত টাকা, ব্র্যান্ডিং স্যুইট চার হাজার পাঁচ শত টাকা, আটটি ভিডিও আট হাজার পাঁচ শত টাকা, ওয়েবসাইট চৌদ্দ হাজার পাঁচ শত টাকা। বুকিংয়ে বিকাশ বা নগদ সেন্ড মানি নম্বর শূন্য এক সাত পাঁচ দুই, সাত তিন ছয়, তিন এক এক। হটলাইন: শূন্য নয় ছয় এক এক, পাঁচ দুই পাঁচ, দুই চার নয়।`;
   }
@@ -179,7 +188,11 @@ function buildStrictEnglishChatFallback(query: string, assistantName: string): s
   if (/meet|zoom|schedule|offline|interview|call/.test(q)) {
     return `You can invite Md. Ibrahim for an **Online Zoom Interview** or an **Offline In-Person Meeting** in Chattogram directly from the Meeting Scheduler—submitting issues an instant PDF receipt and connects straight to WhatsApp **+8801752736311**.`;
   }
-  return `Assalamu Alaikum! I'm **${assistantName}**, Executive Assistant to **Md. Ibrahim**. Feel free to ask about his CV, CST credentials, RNI Graphics packages, bKash/Nagad booking, or schedule a Zoom/in-person interview—our 24/7 hotline is **+8809611525249** and WhatsApp is **+8801752736311**.`;
+  const gaveSalam =
+    /(?:(?:a[\s\-'’]+)?a?s+[\s\-'’]*s?a*l[ae]+m[uo]?[\s\-'’]*(?:(?:[oa]|wa|u)[\s\-'’]*)?(?:a|wa)?l(?:ai|ay|ei|ey|ae|ea|a|e|i)k[uo]m|salam[uo]?[\s\-'’]*(?:(?:[oa]|wa|u)[\s\-'’]*)?(?:a|wa)?l(?:ai|ay|ei|ey|ae|ea|a|e|i)k[uo]m|\bsala+m\b|\bassala+m\b|\bslm\b|\baslm\b|\bslam\b)/i.test(
+      query
+    ) && !/(?:walaikum|wa[\s\-'’]*alaikum)/i.test(query);
+  return `${gaveSalam ? 'Wa Alaikum Assalam!' : 'Assalamu Alaikum!'} I'm **${assistantName}**, Executive Assistant to **Md. Ibrahim**. Feel free to ask about his CV, CST credentials, RNI Graphics packages, bKash/Nagad booking, or schedule a Zoom/in-person interview—our 24/7 hotline is **+8809611525249** and WhatsApp is **+8801752736311**.`;
 }
 
 function buildStrictEnglishVoiceFallback(query: string, assistantName: string): string {
@@ -199,7 +212,11 @@ function buildStrictEnglishVoiceFallback(query: string, assistantName: string): 
   if (/contact|phone|whatsapp|number|email|hotline/.test(q)) {
     return `You can call our 24/7 hotline at 09611 525 249, or message Mohammad Ibrahim directly on WhatsApp at 01752 736 311 anytime.`;
   }
-  return `Assalamu Alaikum! This is ${assistantName}, Assistant to Mohammad Ibrahim. We deliver graphic design, video editing, websites, and e-commerce operations. How can I assist you today?`;
+  const gaveSalam =
+    /(?:(?:a[\s\-'’]+)?a?s+[\s\-'’]*s?a*l[ae]+m[uo]?[\s\-'’]*(?:(?:[oa]|wa|u)[\s\-'’]*)?(?:a|wa)?l(?:ai|ay|ei|ey|ae|ea|a|e|i)k[uo]m|salam[uo]?[\s\-'’]*(?:(?:[oa]|wa|u)[\s\-'’]*)?(?:a|wa)?l(?:ai|ay|ei|ey|ae|ea|a|e|i)k[uo]m|\bsala+m\b|\bassala+m\b|\bslm\b|\baslm\b|\bslam\b)/i.test(
+      query
+    ) && !/(?:walaikum|wa[\s\-'’]*alaikum)/i.test(query);
+  return `${gaveSalam ? 'Wa Alaikum Assalam!' : 'Assalamu Alaikum!'} This is ${assistantName}, Assistant to Mohammad Ibrahim. We deliver graphic design, video editing, websites, and e-commerce operations. How can I assist you today?`;
 }
 
 interface IncomingHistoryTurn {
@@ -505,7 +522,29 @@ function normalizeBanglaForTts(text: string): string {
     .replace(/\bCapCut\b/gi, 'ক্যাপকাট')
     .replace(/\bCanva\b/gi, 'ক্যানভা')
     .replace(/\bTypeScript\b/gi, 'টাইপস্ক্রিপ্ট')
+    .replace(/\bJavaScript\b/gi, 'জাভাস্ক্রিপ্ট')
+    .replace(/\bNext\.js\b/gi, 'নেক্সট জেএস')
+    .replace(/\bNode\.js\b/gi, 'নোড জেএস')
     .replace(/\bReact\b/gi, 'রিয়্যাক্ট')
+    .replace(/\bGitHub\b/gi, 'গিটহাব')
+    .replace(/\bAPI\b/gi, 'এপিআই')
+    .replace(/\bURL\b/gi, 'ইউআরএল')
+    .replace(/\bHTML\b/gi, 'এইচটিএমএল')
+    .replace(/\bCSS\b/gi, 'সিএসএস')
+    .replace(/\bSEO\b/gi, 'এসইও')
+    .replace(/\bSLA\b/gi, 'এসএলএ')
+    .replace(/\bFAQ\b/gi, 'এফএকিউ')
+    .replace(/\bEmail\b/gi, 'ইমেইল')
+    .replace(/\bBanner\b/gi, 'ব্যানার')
+    .replace(/\bReels?\b/gi, 'রিলস')
+    .replace(/\bBooking\b/gi, 'বুকিং')
+    .replace(/\bMemo\b/gi, 'মেমো')
+    .replace(/\bInvoice\b/gi, 'ইনভয়েস')
+    .replace(/\bDelivery\b/gi, 'ডেলিভারি')
+    .replace(/\bAdvance\b/gi, 'অ্যাডভান্স')
+    .replace(/\bSalary\b/gi, 'স্যালারি')
+    .replace(/\bHSC\b/gi, 'এইচএসসি')
+    .replace(/\bGPA\b/gi, 'জিপিএ')
     .replace(/\bbKash\b/gi, 'বিকাশ')
     .replace(/\bNagad\b/gi, 'নগদ')
     .replace(/\bTrxID\b/gi, 'ট্রানজেকশন আইডি')

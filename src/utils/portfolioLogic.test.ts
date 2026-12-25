@@ -21,6 +21,7 @@ import {
   buildWhatsAppReceiptMessage,
   buildWhatsAppUrl,
   CHAT_ASSISTANT_PERSONAS,
+  clampVoiceSpeed,
   computeInitials,
   containsIslamicSalam,
   CUSTOMER_CARE_TOPICS,
@@ -34,11 +35,14 @@ import {
   generateInstantSupportReply,
   getAssistantPersonaByStep,
   getContactEmails,
+  getDeskQuickFollowUps,
+  getDeskQuickTopics,
   getHiringRoleTrackById,
   HIRING_ROLE_TRACKS,
   isGreetingStart,
   isStaticHostingRuntime,
   isValidPdfBytes,
+  isWalaikumSalamReply,
   LIVE_CHAT_BRAND_NAME,
   mapTwilioDigitToQuery,
   mergePortfolioDataWithDefaults,
@@ -670,7 +674,9 @@ test('preparePhoneSpeechText formats Bangla 24/7, strips emojis, and spaces phon
 
   const bnSalamReply = generateInstantSupportReply('আসসালামু আলাইকুম', 'bn', DEFAULT_PORTFOLIO_DATA, 'তাহমিদ হাসান');
   assert.ok(bnSalamReply.text.includes('ওয়ালাইকুমুস সালাম'));
-  const enSalamReply = generateInstantSupportReply('Assalamu Alaikum', 'en', DEFAULT_PORTFOLIO_DATA, 'Tahmid Hasan');
+  const pureLatinSalamReply = generateInstantSupportReply('Assalamu Alaikum', 'en', DEFAULT_PORTFOLIO_DATA, 'তাহমিদ হাসান');
+  assert.ok(pureLatinSalamReply.text.includes('ওয়ালাইকুমুস সালাম'));
+  const enSalamReply = generateInstantSupportReply('Assalamu Alaikum, what services do you offer?', 'en', DEFAULT_PORTFOLIO_DATA, 'Tahmid Hasan');
   assert.ok(enSalamReply.text.includes('Wa Alaikum Assalam'));
   assert.equal(/[\u0980-\u09FF]/.test(enSalamReply.text), false);
 });
@@ -1462,4 +1468,277 @@ test('Bengali joined and spaced Salam variants (including আসসালাম�
   assert.equal(transliterateBengaliToBanglish('আসসালামুয়ালাইকুম'), 'Assalamu Alaikum');
 });
 
+test('Banglish/English Salam variants, word-boundary pricing vs age, office location, team, payment, links, AI explain, site maker, jokes, and farewells all resolve accurately', () => {
+  const BANGLA_SCRIPT = /[\u0980-\u09F2\u09F4-\u09FF]/;
+  const salamVariants = [
+    'ASSALAMUALAIKUM',
+    'Assalamualaikum',
+    "Assalamu'alaikum",
+    'Assalam o alaikum',
+    'Assalam-o-Alaikum',
+    'Assalamu’alaikum',
+    'As-salamu alaykum',
+    'Aslam o alaikum',
+    'Aslam alaikum',
+    'A salam alaikum',
+    'Salam aleykum',
+    'Assalaam alaikum',
+    'assalamu alaikum warahmatullahi wabarakatuh',
+  ];
+
+  for (const s of salamVariants) {
+    assert.equal(containsIslamicSalam(s), true, `Expected salam match for: ${s}`);
+    assert.equal(isGreetingStart(s), true, `Expected greeting match for: ${s}`);
+
+    // Pure Salam always replies in Bangla with "ওয়ালাইকুমুস সালাম!" even on default EN UI
+    for (const ui of ['en', 'bn'] as const) {
+      const det = detectConversationLanguage(s, ui);
+      assert.equal(det, 'bn', `Pure Salam should reply in Bangla for: ${s} (ui=${ui})`);
+      const chat = generateInstantSupportReply(s, ui, DEFAULT_PORTFOLIO_DATA);
+      const voice = generateHumanVoiceCallReply(s, ui, DEFAULT_PORTFOLIO_DATA);
+      assert.match(chat.text, /^ওয়ালাইকুমুস সালাম!/);
+      assert.match(voice.text, /^ওয়ালাইকুমুস সালাম!/);
+    }
+  }
+
+  // Salam followed by an English sentence stays strictly English
+  const enSalamQuestion = generateInstantSupportReply(
+    'Assalamu Alaikum, what services do you offer?',
+    'en',
+    DEFAULT_PORTFOLIO_DATA
+  );
+  assert.match(enSalamQuestion.text, /^Wa Alaikum Assalam!/);
+  assert.equal(BANGLA_SCRIPT.test(enSalamQuestion.text), false);
+
+  // Salam combined with Banglish question
+  const salamHowBn = generateInstantSupportReply('Salam vai kemon achen', 'en', DEFAULT_PORTFOLIO_DATA);
+  assert.match(salamHowBn.text, /^ওয়ালাইকুমুস সালাম!/);
+
+  // Word-boundary regressions: "page" and "package" must NOT trigger birth date / blood group!
+  for (const q of [
+    'fb page banate koto taka lagbe',
+    'logo banate koto din lage',
+    'ki ki package ache',
+  ]) {
+    const r = generateInstantSupportReply(q, 'bn', DEFAULT_PORTFOLIO_DATA);
+    assert.equal(r.directMatch, true, `Expected direct match for: ${q}`);
+    assert.equal(r.text.includes('২৪ এপ্রিল ২০০৭'), false, `Birthday leaked on: ${q}`);
+    assert.equal(r.text.includes('O+'), false, `Blood group leaked on: ${q}`);
+  }
+
+  // Age question in Voice Call must return age, NOT pricing
+  const ageVoice = generateHumanVoiceCallReply('tomar age koto', 'bn', DEFAULT_PORTFOLIO_DATA);
+  assert.equal(ageVoice.directMatch, true);
+  assert.ok(ageVoice.text.includes('চব্বিশে এপ্রিল দুই হাজার সাত'));
+
+  // Office location must return location/office info, NOT birth date/parents
+  const officeBn = generateInstantSupportReply('office kothay', 'bn', DEFAULT_PORTFOLIO_DATA);
+  assert.equal(officeBn.directMatch, true);
+  assert.ok(officeBn.text.includes('হালিশহর'));
+  assert.equal(officeBn.text.includes('নাছির মিয়া'), false);
+  const officeEn = generateInstantSupportReply('where is your office', 'en', DEFAULT_PORTFOLIO_DATA);
+  assert.equal(officeEn.directMatch, true);
+  assert.ok(officeEn.text.includes('Halishahar'));
+  assert.equal(officeEn.text.includes('Nasir Mia'), false);
+
+  // Payment, Team, GitHub/links, language capability (no জি filler), site maker, AI explainer, joke, farewell
+  const payBn = generateInstantSupportReply('payment kivabe korbo', 'bn', DEFAULT_PORTFOLIO_DATA);
+  assert.equal(payBn.directMatch, true);
+  assert.ok(payBn.text.includes('01752736311'));
+
+  const teamVoiceBn = generateHumanVoiceCallReply('apnar team e ke ke ache', 'bn', DEFAULT_PORTFOLIO_DATA);
+  assert.equal(teamVoiceBn.directMatch, true);
+  assert.equal(teamVoiceBn.text.includes('মোঃ ইব্রাহিম'), false, 'Voice team list should not duplicate founder');
+
+  const githubBn = generateInstantSupportReply('github link kothay', 'bn', DEFAULT_PORTFOLIO_DATA);
+  assert.equal(githubBn.directMatch, true);
+  assert.ok(githubBn.text.includes('LinkedIn'));
+
+  const langCapBn = generateInstantSupportReply('bangla kotha bolte paro', 'bn', DEFAULT_PORTFOLIO_DATA);
+  assert.equal(langCapBn.directMatch, true);
+  assert.equal(/(?:^|[.!?\s])(?:জি|জ্বি)[,!\s]/.test(langCapBn.text), false);
+
+  const aiEn = generateInstantSupportReply('what is AI', 'en', DEFAULT_PORTFOLIO_DATA);
+  assert.equal(aiEn.directMatch, true);
+  assert.ok(aiEn.text.includes('Artificial Intelligence'));
+
+  const makerEn = generateInstantSupportReply('Who made this website?', 'en', DEFAULT_PORTFOLIO_DATA);
+  assert.equal(makerEn.directMatch, true);
+  assert.ok(makerEn.text.includes('Md. Ibrahim'));
+
+  const makerBn = generateInstantSupportReply('ei website ta ke banaiche?', 'bn', DEFAULT_PORTFOLIO_DATA);
+  assert.equal(makerBn.directMatch, true);
+  assert.ok(makerBn.text.includes('মোঃ ইব্রাহিম'));
+
+  const jokeBn = generateInstantSupportReply('একটা জোক বলো', 'bn', DEFAULT_PORTFOLIO_DATA);
+  assert.equal(jokeBn.directMatch, true);
+  assert.ok(jokeBn.text.includes('লোগোটা'));
+
+  assert.equal(detectConversationLanguage('allah hafiz', 'bn'), 'bn');
+  const byeBn = generateInstantSupportReply('allah hafiz', 'bn', DEFAULT_PORTFOLIO_DATA);
+  assert.equal(byeBn.directMatch, true);
+  assert.ok(byeBn.text.includes('আল্লাহ হাফেজ'));
+});
+
+test('Everyday casual Banglish queries (SMS spellings, mood, help, pricing, location, hiring, socials, ack, fun) detect as bn with direct replies and natural transliteration', () => {
+  const everydayBanglish = [
+    'kmn aco',
+    'kemon aso',
+    'ki obostha',
+    'ki khobor',
+    'valo achi',
+    'ami valo nai',
+    'apni ki manush na robot',
+    'tui ke',
+    'ei site e ki ki ache',
+    'amake ektu help koren',
+    'video edit kore diba',
+    'facebook page khule dite parba',
+    'page boost kore den',
+    'kom rakhben vai',
+    'kotha bolte chai',
+    'chakri korba',
+    'tumi koi thako',
+    'kon jaygay thako',
+    'ma er nam ki',
+    'kon college e poro',
+    'dekha korte chai',
+    'receipt pabo to',
+    'ager kaj dekhao',
+    'insta id ki',
+    'linkedin ase',
+    'biswas kora jabe',
+    'oneek dhonnobad',
+    'thak vai pore kotha hobe',
+    'okk bujhte parsi',
+    'bujhi nai',
+    'ekta golpo bolo',
+    'ajker weather kemon',
+    'shuvo ratri',
+    'coding paro',
+    'ajkei lagbe',
+  ];
+
+  for (const q of everydayBanglish) {
+    assert.equal(
+      detectConversationLanguage(q, 'en'),
+      'bn',
+      `Expected Banglish detected as bn for: ${q}`
+    );
+    const r = generateInstantSupportReply(q, 'en', DEFAULT_PORTFOLIO_DATA);
+    assert.equal(r.directMatch, true, `Expected directMatch for Banglish query: ${q}`);
+    const v = generateHumanVoiceCallReply(q, 'en', DEFAULT_PORTFOLIO_DATA);
+    assert.equal(v.directMatch, true, `Expected voice directMatch for Banglish query: ${q}`);
+  }
+
+  const translit = transliterateBengaliToBanglish(
+    'প্রজেক্ট ও অফলাইন মিটিং নিয়ে কাজ করছি।'
+  );
+  assert.ok(translit.includes('project'));
+  assert.ok(translit.includes('offline'));
+  assert.ok(translit.includes('korchi'));
+});
+
+test('Instant Desk quick topics, contextual follow-ups, voice speed clamp, and expanded EN/BN TTS normalization work cleanly', () => {
+  assert.equal(clampVoiceSpeed(0.5), 0.9);
+  assert.equal(clampVoiceSpeed(0.9), 0.9);
+  assert.equal(clampVoiceSpeed(1), 1);
+  assert.equal(clampVoiceSpeed(1.5), 1.12);
+
+  const bnTopics = getDeskQuickTopics('bn');
+  const enTopics = getDeskQuickTopics('en');
+  assert.equal(bnTopics.length, 6);
+  assert.equal(enTopics.length, 6);
+  assert.ok(bnTopics.some((t) => t.includes('বিকাশ')));
+  assert.ok(enTopics.some((t) => /bKash/i.test(t)));
+
+  const priceFollowUpsBn = getDeskQuickFollowUps('প্যাকেজের দাম কত?', 'bn');
+  assert.equal(priceFollowUpsBn.length, 3);
+  assert.ok(priceFollowUpsBn.some((t) => t.includes('পেমেন্ট')));
+
+  const payFollowUpsEn = getDeskQuickFollowUps('how to pay with bKash?', 'en');
+  assert.equal(payFollowUpsEn.length, 3);
+  assert.ok(payFollowUpsEn.some((t) => /Services/i.test(t)));
+
+  const bnSpeech = preparePhoneSpeechText(
+    'GitHub API ও Email-এ Logo, Banner, Reels এবং Website Portfolio Booking Receipt ডাউনলোড করুন।',
+    'bn'
+  );
+  assert.ok(bnSpeech.includes('গিটহাব'));
+  assert.ok(bnSpeech.includes('এপিআই'));
+  assert.ok(bnSpeech.includes('ইমেইল'));
+  assert.ok(bnSpeech.includes('লোগো'));
+  assert.ok(bnSpeech.includes('ব্যানার'));
+  assert.ok(bnSpeech.includes('রিলস'));
+  assert.ok(bnSpeech.includes('ওয়েবসাইট'));
+  assert.ok(bnSpeech.includes('পোর্টফোলিও'));
+  assert.ok(bnSpeech.includes('বুকিং'));
+  assert.ok(bnSpeech.includes('রিসিট'));
+
+  const enSpeech = preparePhoneSpeechText(
+    'Md. Ibrahim (CST, NPC) offers 24/7 support, TrxID check, and ৳1,200 Logo, e.g., O+ profile.',
+    'en'
+  );
+  assert.ok(enSpeech.includes('Mohammad Ibrahim'));
+  assert.ok(enSpeech.includes('C S T'));
+  assert.ok(enSpeech.includes('National Polytechnic College'));
+  assert.ok(enSpeech.includes('24 7'));
+  assert.ok(enSpeech.includes('transaction ID'));
+  assert.ok(enSpeech.includes('1,200 Taka'));
+  assert.ok(enSpeech.includes('for example,'));
+  assert.ok(enSpeech.includes('O positive'));
+});
+
+test('Extended Salam spellings, non-leading Salam, Walaikum reply etiquette, and language-matched assistant names work accurately', () => {
+  const extendedBnSalams = [
+    'Assalamualekum',
+    'Assalamoalekum',
+    'Assalamu wa alaikum',
+    'ASSALAMUALAIKUM আসসালামুয়ালাইকুম',
+    'ভাই আসসালামুয়ালাইকুম',
+  ];
+
+  for (const s of extendedBnSalams) {
+    assert.equal(containsIslamicSalam(s), true, `Expected containsIslamicSalam=true for: ${s}`);
+    const chatBn = generateInstantSupportReply(s, 'en', DEFAULT_PORTFOLIO_DATA, 'Aryan Mahmud');
+    const voiceBn = generateHumanVoiceCallReply(s, 'en', DEFAULT_PORTFOLIO_DATA, 'Aryan Mahmud');
+    assert.equal(chatBn.directMatch, true, `Expected directMatch=true for: ${s}`);
+    assert.match(chatBn.text, /^ওয়ালাইকুমুস সালাম!/, `Expected BN Salam reply for: ${s}`);
+    assert.match(voiceBn.text, /^ওয়ালাইকুমুস সালাম!/, `Expected BN voice Salam reply for: ${s}`);
+    assert.equal(chatBn.text.includes('Aryan Mahmud'), false, `English persona leaked into BN reply for: ${s}`);
+    assert.equal(chatBn.text.includes('আরিয়ান মাহমুদ'), true, `Expected BN persona name in reply for: ${s}`);
+  }
+
+  for (const s of ['Hi Assalamualaikum', 'Hello Assalamualaikum']) {
+    assert.equal(containsIslamicSalam(s), true, `Expected containsIslamicSalam=true for: ${s}`);
+    const chatEn = generateInstantSupportReply(s, 'en', DEFAULT_PORTFOLIO_DATA, 'আরিয়ান মাহমুদ');
+    const voiceEn = generateHumanVoiceCallReply(s, 'en', DEFAULT_PORTFOLIO_DATA, 'আরিয়ান মাহমুদ');
+    assert.equal(chatEn.directMatch, true, `Expected directMatch=true for: ${s}`);
+    assert.match(chatEn.text, /^Wa Alaikum Assalam!/, `Expected EN Salam reply for: ${s}`);
+    assert.match(voiceEn.text, /^Wa Alaikum Assalam!/, `Expected EN voice Salam reply for: ${s}`);
+    assert.equal(chatEn.text.includes('Aryan Mahmud'), true, `Expected EN persona name in reply for: ${s}`);
+  }
+
+  // English Salam + English question with BN UI keeps strictly English name and reply
+  const enReply = generateInstantSupportReply(
+    'Assalamualaikum how are you',
+    'bn',
+    DEFAULT_PORTFOLIO_DATA,
+    'আরিয়ান মাহমুদ'
+  );
+  assert.match(enReply.text, /^Wa Alaikum Assalam!/);
+  assert.equal(enReply.text.includes('আরিয়ান মাহমুদ'), false);
+  assert.equal(enReply.text.includes('Aryan Mahmud'), true);
+
+  // Walaikum reply back from user should NOT trigger another "ওয়ালাইকুমুস সালাম!"
+  for (const w of ['ওয়ালাইকুম আসসালাম', 'ওয়ালাইকুমসালাম', 'walaikum assalam']) {
+    assert.equal(isWalaikumSalamReply(w), true, `Expected isWalaikumSalamReply=true for: ${w}`);
+    assert.equal(containsIslamicSalam(w), false, `Expected containsIslamicSalam=false for: ${w}`);
+    const chat = generateInstantSupportReply(w, 'bn', DEFAULT_PORTFOLIO_DATA, 'আরিয়ান মাহমুদ');
+    const voice = generateHumanVoiceCallReply(w, 'bn', DEFAULT_PORTFOLIO_DATA, 'আরিয়ান মাহমুদ');
+    assert.equal(chat.directMatch, true, `Expected directMatch=true for: ${w}`);
+    assert.equal(/^ওয়ালাইকুমুস সালাম!/.test(chat.text), false, `Should not repeat Walaikum for: ${w}`);
+    assert.equal(/^ওয়ালাইকুমুস সালাম!/.test(voice.text), false, `Should not repeat Walaikum in voice for: ${w}`);
+  }
+});
 
