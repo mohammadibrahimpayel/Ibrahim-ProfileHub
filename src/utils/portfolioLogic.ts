@@ -145,10 +145,10 @@ export interface BrowserVoiceSelection<T extends BrowserVoiceCandidate = Browser
 }
 
 const KNOWN_FEMALE_BROWSER_VOICE_RE =
-  /\bfemale\b|\bwoman\b|\bgirl\b|zira|samantha|victoria|karen|tessa|moira|fiona|veena|lekha|tanisha|priya|aditi|heera|kalpana|swara|nisha|alice|kate|serena|amelia|emma|sarah|sophia|aria|jenny|ava|allison|susan|sally|catherine|martha|hazel|libby|sonia|natasha|emily|clara|\bana\b|michelle|neerja|molly|leah|maisie|luna|ashley|cora|elizabeth|monica|amber|jane|nancy|kathy|eloise|shelley|sandy|\bflo\b|grandma|nicky|\bzoe\b|grace|claire|olivia|isabella|charlotte|chloe|audrey|ellen|maria|lisa|laura|julia|hannah|lucy|rachel|rebecca|nicole|paula|wendy|stephanie|melissa|megan|helen|anna|sabina|joana|kyoko|zuzana|milena|hortense|elsa|denise|elin|freya|heidi|ingrid|klara|lena|lina|louise|madison|marie|\bmia\b|mila|rose|ruby|stacy|tammy|tina|tracy|vanessa|yuki|\beva\b|\bmaya\b|nora|kendra|kimberly|joanna|salli|\bivy\b|\bruth\b|danielle|\bamy\b|nabanita|ananya|google us english|google uk english female|google বাংলা|google hindi|bengali india female|x-sfg|x-tpc|x-tpf|x-iob|x-iog|x-fis|x-gba|x-gbc|x-gbg|x-enc|x-ene|x-ahp|x-cfc|x-ena|x-cfd|x-afh|x-aua|x-auc|x-aue|x-auf/i;
+  /\bfemale\b|\bwoman\b|\bgirl\b|zira|samantha|victoria|karen|tessa|moira|fiona|veena|lekha|tanisha|priya|aditi|heera|kalpana|swara|nisha|alice|kate|serena|amelia|emma|sarah|sophia|aria|jenny|ava|allison|susan|sally|catherine|martha|hazel|libby|sonia|natasha|emily|clara|\bana\b|michelle|neerja|molly|leah|maisie|luna|ashley|cora|elizabeth|monica|amber|jane|nancy|kathy|eloise|shelley|sandy|\bflo\b|grandma|nicky|\bzoe\b|grace|claire|olivia|isabella|charlotte|chloe|audrey|ellen|maria|lisa|laura|julia|hannah|lucy|rachel|rebecca|nicole|paula|wendy|stephanie|melissa|megan|helen|anna|sabina|joana|kyoko|zuzana|milena|hortense|elsa|denise|elin|freya|heidi|ingrid|klara|lena|lina|louise|madison|marie|\bmia\b|mila|rose|ruby|stacy|tammy|tina|tracy|vanessa|yuki|\beva\b|\bmaya\b|nora|kendra|kimberly|joanna|salli|\bivy\b|\bruth\b|danielle|\bamy\b|nabanita|ananya|piya|moumita|sujata|shruti|shreya|kavya|divya|pooja|puja|sneha|rinku|ruma|rupa|sadia|sumi|tania|meghna|bithi|jolly|chitra|dipa|koli|mala|nipa|popy|rita|shila|sonali|tumpa|google us english|google uk english female|google বাংলা|google bangla|google bengali|google hindi|bengali.*female|bangla.*female|x-sfg|x-tpc|x-tpf|x-iob|x-iog|x-fis|x-gba|x-gbc|x-gbg|x-enc|x-ene|x-ahp|x-cfc|x-ena|x-cfd|x-afh|x-aua|x-auc|x-aue|x-auf|bn-in-x-bnf|bn-in-x-bna|bn-in-x-bnb|bn-in-x-bnc|bn-in-x-bnd|bn-bd-x-ban|bn-bd-x-bdb|bn-bd-x-bdc/i;
 
 const KNOWN_MALE_BROWSER_VOICE_RE =
-  /\bmale\b|\bman\b|\bboy\b|pradeep|bashkar|prabhat|madhur|mohan|hemant|ravi|david|mark|daniel|alex|arthur|\bguy\b|rishi|george|james|paul|fred|aaron|thomas|oliver|ryan|matthew|andrew|christopher|eric|roger|steffan|brian|william|gordon|liam|reed|rocko|albert|eddy|grandpa|ralph|bruce|evan|nathan|\btom\b|\blee\b|malcolm|martin|\bsam\b|\bben\b|john|michael|robert|richard|charles|joseph|kevin|jason|justin|adam|noah|lucas|henry|jack|owen|connor|dylan|ethan|logan|caleb|luke|davis|tony|brandon|jacob|russell|joey|stephen|gregory|mitchell|google uk english male|x-iom|x-tpd|x-iol|x-rjs|x-gbb|x-gbd|x-end|x-aub|x-aud|x-sfb|x-dfb|x-csm/i;
+  /\bmale\b|\bman\b|\bboy\b|pradeep|bashkar|prabhat|madhur|mohan|hemant|ravi|david|mark|daniel|alex|arthur|\bguy\b|rishi|george|james|paul|fred|aaron|thomas|oliver|ryan|matthew|andrew|christopher|eric|roger|steffan|brian|william|gordon|liam|reed|rocko|albert|eddy|grandpa|ralph|bruce|evan|nathan|\btom\b|\blee\b|malcolm|martin|\bsam\b|\bben\b|john|michael|robert|richard|charles|joseph|kevin|jason|justin|adam|noah|lucas|henry|jack|owen|connor|dylan|ethan|logan|caleb|luke|davis|tony|brandon|jacob|russell|joey|stephen|gregory|mitchell|google uk english male|bengali.*male|bangla.*male|bn-in-x-bnm|bn-in-x-bng|bn-in-x-bne|bn-bd-x-bdm|x-iom|x-tpd|x-iol|x-rjs|x-gbb|x-gbd|x-end|x-aub|x-aud|x-sfb|x-dfb|x-csm/i;
 
 const GENERIC_DEFAULT_FEMALE_EN_RE =
   /^(english\s*\(?united states\)?|english\s*\(?us\)?|english\s*united\s*states|english\s*united\s*kingdom|english\s*\(?uk\)?)$/i;
@@ -243,8 +243,8 @@ export function selectPreferredBrowserVoice<T extends BrowserVoiceCandidate>(
       ? 0.92
       : targetLang === 'bn'
         ? isRemoteBnVoice
-          ? 0.9
-          : 0.78
+          ? 0.64
+          : 0.62
         : 0.62,
   };
 }

@@ -1397,7 +1397,44 @@ test('selectPreferredBrowserVoice strictly picks male English and Bengali voices
     'bn'
   );
   assert.equal(bnUnderscorePick.lang, 'bn-BD');
-  assert.equal(bnUnderscorePick.pitch, 0.9);
+  assert.equal(bnUnderscorePick.pitch, 0.64);
+
+  // Male bn-IN (Microsoft Bashkar) must beat female bn-BD (Microsoft Nabanita)
+  const bnMaleInBeatsFemaleBd = selectPreferredBrowserVoice(
+    [
+      { name: 'Microsoft Nabanita Online (Natural)', lang: 'bn-BD', localService: false },
+      { name: 'Microsoft Bashkar Online (Natural)', lang: 'bn-IN', localService: false },
+    ],
+    'bn'
+  );
+  assert.equal(bnMaleInBeatsFemaleBd.voice?.name, 'Microsoft Bashkar Online (Natural)');
+  assert.equal(bnMaleInBeatsFemaleBd.isExplicitMale, true);
+  assert.equal(bnMaleInBeatsFemaleBd.pitch, 0.92);
+
+  // Known female Bengali voices (Google বাংলা, Piya, Android bn-bd-x-ban) must get strong male pitch shift
+  const googleBnFemale = selectPreferredBrowserVoice(
+    [{ name: 'Google বাংলা', lang: 'bn-BD', localService: false }],
+    'bn'
+  );
+  assert.equal(googleBnFemale.isExplicitMale, false);
+  assert.equal(googleBnFemale.pitch, 0.64);
+
+  const iosPiyaFemale = selectPreferredBrowserVoice(
+    [{ name: 'Piya', lang: 'bn-IN', localService: true }],
+    'bn'
+  );
+  assert.equal(iosPiyaFemale.isExplicitMale, false);
+  assert.equal(iosPiyaFemale.pitch, 0.62);
+
+  const androidBnLocal = selectPreferredBrowserVoice(
+    [
+      { name: 'bn-bd-x-ban-local', lang: 'bn-BD', localService: true },
+      { name: 'bn-in-x-bnm-local', lang: 'bn-IN', localService: true },
+    ],
+    'bn'
+  );
+  assert.equal(androidBnLocal.voice?.name, 'bn-in-x-bnm-local');
+  assert.equal(androidBnLocal.isExplicitMale, true);
 });
 
 test('splitTextIntoSpeechChunks splits long Bengali replies cleanly without exceeding chunk limit', () => {

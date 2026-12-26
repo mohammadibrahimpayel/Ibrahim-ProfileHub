@@ -1171,12 +1171,15 @@ export function LiveChatWidget({
       (!allowOutsideCall && !callActiveRef.current) ||
       speakerMutedRef.current;
 
-    const findExplicitBnVoice = (voices: SpeechSynthesisVoice[], locale: 'bn-bd' | 'bn-in') => {
+    const findExplicitBnVoicePick = (
+      voices: SpeechSynthesisVoice[],
+      locale: 'bn-bd' | 'bn-in'
+    ) => {
       const subset = voices.filter(
         (v) => (v.lang || '').toLowerCase().replace(/_/g, '-') === locale
       );
       if (subset.length === 0) return null;
-      return selectPreferredBrowserVoice(subset, 'bn').voice ?? subset[0] ?? null;
+      return selectPreferredBrowserVoice(subset, 'bn');
     };
 
     const executeSpeak = (voices: SpeechSynthesisVoice[]) => {
@@ -1198,6 +1201,15 @@ export function LiveChatWidget({
 
         type SpeakStage = 'primary' | 'bn-in' | 'banglish';
         const hasNativeBnVoice = targetLang === 'bn' && Boolean(voicePick.voice);
+        if (targetLang === 'bn' && hasNativeBnVoice && !voicePick.isExplicitMale) {
+          const maleVoiceHint =
+            'এই ব্রাউজারে পুরুষ বাংলা ভয়েস না থাকায় কণ্ঠস্বর ভারী করে শোনানো হচ্ছে। একদম স্বাভাবিক পুরুষ বাংলা কণ্ঠ পেতে Microsoft Edge (Pradeep/Bashkar) ব্যবহার করুন।';
+          if (!allowOutsideCall) {
+            setCallMicHint(maleVoiceHint);
+          } else {
+            setChatVoiceHint(maleVoiceHint);
+          }
+        }
         let stage: SpeakStage = 'primary';
         let activeChunks = splitTextIntoSpeechChunks(spokenText, targetLang);
         let chunkIdx = 0;
@@ -1278,16 +1290,20 @@ export function LiveChatWidget({
             utterance.rate = clampRate(enVoicePick.rate);
             utterance.pitch = enVoicePick.pitch;
           } else if (stage === 'bn-in') {
-            const bnInVoice = findExplicitBnVoice(voices, 'bn-in');
+            const bnInPick = findExplicitBnVoicePick(voices, 'bn-in');
             utterance.lang = 'bn-IN';
-            safeAssignVoice(bnInVoice);
-            utterance.rate = clampRate(voicePick.rate);
-            utterance.pitch = bnInVoice ? voicePick.pitch : 0.92;
+            safeAssignVoice(bnInPick?.voice ?? null);
+            utterance.rate = clampRate(bnInPick?.rate ?? voicePick.rate);
+            utterance.pitch = bnInPick ? bnInPick.pitch : 0.62;
           } else {
             utterance.lang = voicePick.lang;
             safeAssignVoice(voicePick.voice);
             utterance.rate = clampRate(voicePick.rate);
-            utterance.pitch = voicePick.voice ? voicePick.pitch : targetLang === 'bn' ? 0.92 : voicePick.pitch;
+            utterance.pitch = voicePick.voice
+              ? voicePick.pitch
+              : targetLang === 'bn'
+                ? 0.62
+                : voicePick.pitch;
           }
 
           let chunkSettled = false;
