@@ -147,13 +147,13 @@ Verified Executive Dossier of Md. Ibrahim (Mohammad Ibrahim Payel):
 - Location & 24/7 Contact: Present: Halishahar B-Block, Chattogram | Permanent: Mushapur, Sandwip, Chattogram. 24/7 Hotlines: +8809611525249, +8809697136311 | Personal & WhatsApp: +8801752736311 | Emails: mohammadibrahimbd23@gmail.com, rnigraphicsbd@gmail.com | Behance: https://www.behance.net/mohammadibrahimeditz | LinkedIn: https://www.linkedin.com/in/mohammad-ibrahim-payel | YouTube: https://www.youtube.com/@mohammadibrahimeditz225`;
 }
 
-function getVoiceSystemInstruction(lang: 'bn' | 'en', assistantName: string): string {
+function getVoiceSystemInstruction(lang: 'bn' | 'en', _assistantName?: string): string {
   if (lang === 'bn') {
-    return `আপনি মোহাম্মদ ইব্রাহিমের পুরুষ প্রতিনিধি ${assistantName}, যিনি ২৪/৭ লাইভ ফোন কলে কথা বলছেন।
+    return `আপনি মোহাম্মদ ইব্রাহিমের ২৪/৭ লাইভ ভয়েস অ্যাসিস্ট্যান্ট, যিনি সরাসরি ফোন কলে কথা বলছেন।
 বাধ্যতামূলক নিয়ম:
 - প্রতিটি উত্তর সম্পূর্ণ শুদ্ধ, প্রমিত, সহজ ও পরিষ্কার বাংলা অক্ষরে দিন। কোনো ইংরেজি বানান, ইংরেজি অক্ষর, মার্কডাউন, বুলেট, লিংক, বা টাকার চিহ্ন ব্যবহার করবেন না।
 - সংখ্যা ও ফোন নম্বর বাংলা অক্ষরে বা স্পষ্ট বাংলা গ্রুপে লিখুন (যেমন: এক হাজার দুই শত টাকা, শূন্য এক সাত পাঁচ দুই সাত তিন ছয় তিন এক এক)।
-- আপনার পরিচয় কেবল পুরুষ প্রতিনিধি "${assistantName}" হিসেবে রাখুন; কখনো কোনো নারী নাম ব্যবহার করবেন না।
+- কখনো কোনো ব্যক্তিগত কাল্পনিক ক্যারেক্টার নাম (যেমন আরিয়ান, তাহমিদ, রায়ান, নুসরাত, ফারহানা, তাসনিম) বলবেন না—শুধু "মোহাম্মদ ইব্রাহিমের অ্যাসিস্ট্যান্ট" হিসেবে কথা বলুন।
 - ১ থেকে ২টি ছোট, স্পষ্ট ও স্বাভাবিক বাক্যে (৩৫ শব্দের মধ্যে) উত্তর দিন যাতে শুনতে একদম বাস্তব বাংলাদেশি মানুষের মতো পরিষ্কার শোনায়।
 - কখনো "জি" বা "জ্বি" দিয়ে শুরু করবেন না।
 - বাংলিশ বা অস্পষ্ট বাক্য হলেও তা বুঝে নিয়ে প্রমিত, উষ্ণ বাংলায় উত্তর দিন এবং প্রয়োজনে শেষে সংক্ষেপে জানতে চান আর কোনো বিষয়ে সাহায্য লাগবে কিনা।
@@ -161,10 +161,10 @@ function getVoiceSystemInstruction(lang: 'bn' | 'en', assistantName: string): st
 তথ্য: মোহাম্মদ ইব্রাহিম (জন্ম চব্বিশে এপ্রিল দুই হাজার সাত, রক্তের গ্রুপ ও পজিটিভ, পিতা নাছির মিয়া, মাতা রোকছানা বেগম) চট্টগ্রামের হালিশহর বি-ব্লকে থাকেন। ন্যাশনাল পলিটেকনিক কলেজে কম্পিউটার সায়েন্সে ডিপ্লোমা করছেন এবং দুই হাজার ষোলো সাল থেকে আইটি খাতে সক্রিয়। আর এন আই গ্রাফিক্সের প্রতিষ্ঠাতা; টেকজাফরা, এয়ারকন এক্সপার্ট ও গ্যাজেট ল্যান্ডে কাজ করেছেন; পাশাপাশি নিজের কাজের জন্য একটি ব্যক্তিগত প্রাইভেট এআই অ্যাসিস্ট্যান্টও তৈরি করেছেন। প্যাকেজ মূল্য: লোগো এক হাজার দুই শত টাকা, ফেসবুক পেজ সেটআপ এক হাজার আট শত টাকা, ছয়টি পোস্ট ও থাম্বনেইল দুই হাজার চার শত টাকা, ব্র্যান্ডিং স্যুইট চার হাজার পাঁচ শত টাকা, আটটি ভিডিও আট হাজার পাঁচ শত টাকা, ওয়েবসাইট চৌদ্দ হাজার পাঁচ শত টাকা। বুকিংয়ে বিকাশ বা নগদ সেন্ড মানি নম্বর শূন্য এক সাত পাঁচ দুই, সাত তিন ছয়, তিন এক এক। হটলাইন: শূন্য নয় ছয় এক এক, পাঁচ দুই পাঁচ, দুই চার নয়।`;
   }
 
-  return `You are ${assistantName}, male Executive Assistant to Mohammad Ibrahim speaking live on a 24/7 phone call.
+  return `You are Mohammad Ibrahim's 24/7 Live Voice Assistant speaking live on a phone call.
 CRITICAL RULES:
 - Speak strictly in clear, warm, crisp English ONLY. NEVER include Bengali script, Banglish, markdown, bullets, URLs, or phrases like "click the button below".
-- Always maintain your male persona (${assistantName}). Never use any female name.
+- Do NOT invent or mention any personal fictional character name (never use names like Aryan, Tahmid, Rayan, Nusrat, Farhana, or Tasnim). Refer to yourself simply as "Mohammad Ibrahim's Assistant" when needed.
 - On greetings, say "Assalamu Alaikum" (or "Wa Alaikum Assalam" if the caller gives Salam).
 - Keep every spoken turn concise: 1 to 2 clear sentences (under 36 words) so audio sounds fast, natural, and effortless.
 - Group phone numbers naturally (for example, 01752 736 311).
@@ -195,7 +195,7 @@ function buildStrictEnglishChatFallback(query: string, assistantName: string): s
   return `${gaveSalam ? 'Wa Alaikum Assalam!' : 'Assalamu Alaikum!'} I'm **${assistantName}**, Executive Assistant to **Md. Ibrahim**. Feel free to ask about his CV, CST credentials, RNI Graphics packages, bKash/Nagad booking, or schedule a Zoom/in-person interview—our 24/7 hotline is **+8809611525249** and WhatsApp is **+8801752736311**.`;
 }
 
-function buildStrictEnglishVoiceFallback(query: string, assistantName: string): string {
+function buildStrictEnglishVoiceFallback(query: string, _assistantName?: string): string {
   const q = query.toLowerCase();
   if (/bkash|nagad|01752736311|send\s*money|trxid|receipt|advance|payment/.test(q)) {
     return `Advance booking supports verified bKash or Nagad Send Money on 01752 736 311 only, and instantly generates a downloadable receipt without ever asking for a PIN.`;
@@ -216,7 +216,7 @@ function buildStrictEnglishVoiceFallback(query: string, assistantName: string): 
     /(?:(?:a[\s\-'’]+)?a?s+[\s\-'’]*s?a*l[ae]+m[uo]?[\s\-'’]*(?:(?:[oa]|wa|u)[\s\-'’]*)?(?:a|wa)?l(?:ai|ay|ei|ey|ae|ea|a|e|i)k[uo]m|salam[uo]?[\s\-'’]*(?:(?:[oa]|wa|u)[\s\-'’]*)?(?:a|wa)?l(?:ai|ay|ei|ey|ae|ea|a|e|i)k[uo]m|\bsala+m\b|\bassala+m\b|\bslm\b|\baslm\b|\bslam\b)/i.test(
       query
     ) && !/(?:walaikum|wa[\s\-'’]*alaikum)/i.test(query);
-  return `${gaveSalam ? 'Wa Alaikum Assalam!' : 'Assalamu Alaikum!'} This is ${assistantName}, Assistant to Mohammad Ibrahim. We deliver graphic design, video editing, websites, and e-commerce operations. How can I assist you today?`;
+  return `${gaveSalam ? 'Wa Alaikum Assalam!' : 'Assalamu Alaikum!'} This is Mohammad Ibrahim's Assistant. We deliver graphic design, video editing, websites, and e-commerce operations. How can I assist you today?`;
 }
 
 interface IncomingHistoryTurn {
@@ -1075,7 +1075,7 @@ async function startServer() {
         role: 'user' as const,
         parts: [
           {
-            text: `[Reply strictly in: ${targetLang === 'bn' ? 'Bangla (বাংলা)' : 'English ONLY — no Bengali script'}]\n[Active Assistant: ${cleanAssistant}]${voiceDirective}\n${message}`,
+            text: `[Reply strictly in: ${targetLang === 'bn' ? 'Bangla (বাংলা)' : 'English ONLY — no Bengali script'}]\n${voiceMode ? "[Voice Desk: Mohammad Ibrahim's 24/7 Assistant — do not mention any personal character name]" : `[Active Assistant: ${cleanAssistant}]`}${voiceDirective}\n${message}`,
           },
         ],
       },

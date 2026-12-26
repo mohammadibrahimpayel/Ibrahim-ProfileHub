@@ -529,15 +529,17 @@ test('24/7 voice call helpers strip markdown, format duration, and generate bili
   assert.ok(cleaned.includes('Graphic Design'));
   assert.ok(cleaned.includes('Fast turnaround'));
 
-  const bnGreeting = buildVoiceCallGreeting('bn', 'আরিয়ান মাহমুদ');
+  const bnGreeting = buildVoiceCallGreeting('bn');
   assert.ok(bnGreeting.includes('আসসালামু আলাইকুম'));
-  assert.ok(bnGreeting.includes('আরিয়ান মাহমুদ'));
+  assert.equal(bnGreeting.includes('আরিয়ান মাহমুদ'), false);
+  assert.equal(bnGreeting.includes('নুসরাত জাহান'), false);
   assert.ok(bnGreeting.includes('মোহাম্মদ ইব্রাহিমের'));
   assert.ok(bnGreeting.includes('২৪/৭'));
 
-  const enGreeting = buildVoiceCallGreeting('en', 'Aryan Mahmud');
+  const enGreeting = buildVoiceCallGreeting('en');
   assert.ok(enGreeting.includes('Assalamu Alaikum'));
-  assert.ok(enGreeting.includes('Aryan Mahmud'));
+  assert.equal(enGreeting.includes('Aryan Mahmud'), false);
+  assert.equal(enGreeting.includes('Nusrat Jahan'), false);
   assert.ok(enGreeting.includes('Mohammad Ibrahim'));
   assert.ok(enGreeting.includes('24/7'));
 
@@ -635,9 +637,11 @@ test('NFC/NFD Bangla keyboard inputs (য়/ড়/ঢ়) match Bangla services, educat
   );
   assert.ok(nfcCallback.text.includes('+8809611525249'));
 
-  const switchMsg = buildCallLanguageSwitchedMessage('bn', 'নাদিয়া রহমান');
+  const switchMsg = buildCallLanguageSwitchedMessage('bn');
   assert.ok(switchMsg.includes('বাংলায় কথা বলছি'));
-  assert.ok(switchMsg.includes('নাদিয়া রহমান'));
+  assert.equal(switchMsg.includes('নাদিয়া রহমান'), false);
+  assert.equal(switchMsg.includes('আরিয়ান মাহমুদ'), false);
+  assert.equal(switchMsg.includes('নুসরাত জাহান'), false);
 });
 
 test('CUSTOMER_CARE_TOPICS and mapTwilioDigitToQuery support bilingual IVR keypad & department selection', () => {
@@ -1478,7 +1482,8 @@ test('selectPreferredBrowserVoice strictly picks male English and Bengali voices
     DEFAULT_PORTFOLIO_DATA,
     'Farhana Rahman'
   );
-  assert.match(femaleVoiceBn.text, /ফারহানা রহমান/);
+  assert.match(femaleVoiceBn.text, /^ওয়ালাইকুমুস সালাম!/);
+  assert.equal(femaleVoiceBn.text.includes('ফারহানা রহমান'), false);
   assert.equal(femaleVoiceBn.text.includes('আরিয়ান মাহমুদ'), false);
 });
 
@@ -1789,6 +1794,8 @@ test('Extended Salam spellings, non-leading Salam, Walaikum reply etiquette, and
     assert.match(voiceBn.text, /^ওয়ালাইকুমুস সালাম!/, `Expected BN voice Salam reply for: ${s}`);
     assert.equal(chatBn.text.includes('Aryan Mahmud'), false, `English persona leaked into BN reply for: ${s}`);
     assert.equal(chatBn.text.includes('আরিয়ান মাহমুদ'), true, `Expected BN persona name in reply for: ${s}`);
+    assert.equal(voiceBn.text.includes('আরিয়ান মাহমুদ'), false, `Character name leaked into voice call BN reply for: ${s}`);
+    assert.equal(voiceBn.text.includes('Aryan Mahmud'), false, `Character name leaked into voice call BN reply for: ${s}`);
   }
 
   for (const s of ['Hi Assalamualaikum', 'Hello Assalamualaikum']) {
@@ -1799,6 +1806,8 @@ test('Extended Salam spellings, non-leading Salam, Walaikum reply etiquette, and
     assert.match(chatEn.text, /^Wa Alaikum Assalam!/, `Expected EN Salam reply for: ${s}`);
     assert.match(voiceEn.text, /^Wa Alaikum Assalam!/, `Expected EN voice Salam reply for: ${s}`);
     assert.equal(chatEn.text.includes('Aryan Mahmud'), true, `Expected EN persona name in reply for: ${s}`);
+    assert.equal(voiceEn.text.includes('Aryan Mahmud'), false, `Character name leaked into voice call EN reply for: ${s}`);
+    assert.equal(voiceEn.text.includes('আরিয়ান মাহমুদ'), false, `Character name leaked into voice call EN reply for: ${s}`);
   }
 
   // English Salam + English question with BN UI keeps strictly English name and reply

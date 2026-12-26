@@ -1961,8 +1961,8 @@ export function LiveChatWidget({
     setCallPhase('thinking');
     callPhaseRef.current = 'thinking';
 
-    const replyPersona = getAssistantPersonaByStep(personaStep, getPersonaPool(replyLang));
-    const assistantName = replyPersona.name[replyLang];
+    const callDeskLabel =
+      replyLang === 'bn' ? 'ইব্রাহিমের অ্যাসিস্ট্যান্ট' : "Ibrahim's Assistant";
     setCallTurns((prev) => [
       ...prev.slice(-8),
       {
@@ -1986,8 +1986,7 @@ export function LiveChatWidget({
     const fallback = generateHumanVoiceCallReply(
       trimmed,
       replyLang,
-      data,
-      assistantName
+      data
     );
     let finalReplyText = fallback.text;
     let finalActions = fallback.actions;
@@ -2007,7 +2006,6 @@ export function LiveChatWidget({
             message: trimmed,
             lang: replyLang,
             voiceMode: true,
-            assistantName,
             history: buildChatHistoryPayload(messages),
             stream: false,
           }),
@@ -2045,7 +2043,7 @@ export function LiveChatWidget({
       {
         id: `c-a-${Date.now()}`,
         speaker: 'assistant',
-        name: assistantName,
+        name: callDeskLabel,
         text: cleanDisplayText,
       },
     ]);
@@ -2055,7 +2053,8 @@ export function LiveChatWidget({
       {
         id: `d-call-${Date.now() + 1}`,
         sender: 'desk',
-        assistantName,
+        assistantName: callDeskLabel,
+        lang: replyLang,
         timestamp: formatMessageTime(),
         text: finalReplyText,
         actions: finalActions,
@@ -2117,12 +2116,9 @@ export function LiveChatWidget({
     setIsOpen(true);
 
     const initialCallLang = chatLangRef.current;
-    const initialPersona = getAssistantPersonaByStep(
-      personaStep,
-      getPersonaPool(initialCallLang)
-    );
-    const assistantName = initialPersona.name[initialCallLang];
-    const greeting = buildVoiceCallGreeting(initialCallLang, assistantName);
+    const callDeskLabel =
+      initialCallLang === 'bn' ? 'ইব্রাহিমের অ্যাসিস্ট্যান্ট' : "Ibrahim's Assistant";
+    const greeting = buildVoiceCallGreeting(initialCallLang);
 
     setCallLang(initialCallLang);
     callLangRef.current = initialCallLang;
@@ -2155,7 +2151,7 @@ export function LiveChatWidget({
         {
           id: `c-greet-${Date.now()}`,
           speaker: 'assistant',
-          name: assistantName,
+          name: callDeskLabel,
           text: greeting,
         },
       ]);
@@ -2165,7 +2161,8 @@ export function LiveChatWidget({
         {
           id: `d-call-greet-${Date.now()}`,
           sender: 'desk',
-          assistantName,
+          assistantName: callDeskLabel,
+          lang: initialCallLang,
           timestamp: formatMessageTime(),
           text: `📞 ${greeting}`,
         },
@@ -2223,15 +2220,15 @@ export function LiveChatWidget({
     stopActiveSpeech();
     stopVoiceRecognition();
 
-    const switchPersona = getAssistantPersonaByStep(personaStep, getPersonaPool(nextLang));
-    const assistantName = switchPersona.name[nextLang];
-    const switchText = buildCallLanguageSwitchedMessage(nextLang, assistantName);
+    const switchDeskLabel =
+      nextLang === 'bn' ? 'ইব্রাহিমের অ্যাসিস্ট্যান্ট' : "Ibrahim's Assistant";
+    const switchText = buildCallLanguageSwitchedMessage(nextLang);
     setCallTurns((prev) => [
       ...prev.slice(-8),
       {
         id: `c-lang-${Date.now()}`,
         speaker: 'assistant',
-        name: assistantName,
+        name: switchDeskLabel,
         text: switchText,
       },
     ]);
@@ -2915,15 +2912,13 @@ export function LiveChatWidget({
                     )}
                     <img
                       src={resolvedPortraitUrl}
-                      alt={activePersona.name[callLang]}
+                      alt={
+                        callLang === 'bn'
+                          ? '২৪/৭ লাইভ ভয়েস কল'
+                          : '24/7 Live Voice Call'
+                      }
                       className="relative h-12 w-12 rounded-full border-2 border-[#D4AF37]/75 object-cover object-top shadow-lg"
                     />
-                  </div>
-
-                  <div className="mt-1.5 flex items-center justify-center gap-2">
-                    <h4 className="font-editorial text-sm font-bold text-white sm:text-base">
-                      {activePersona.name[callLang]}
-                    </h4>
                   </div>
 
                   {/* Live Voice Equalizer HUD */}
@@ -3364,9 +3359,13 @@ export function LiveChatWidget({
                   >
                     {!isUser && !msg.isError && (
                       <span className="mb-1 px-1 text-[10px] font-semibold text-[#7A7468] dark:text-[#8E939E]">
-                        {(msg.id === 'welcome' ? chatLang : msg.lang ?? chatLang) === 'bn'
-                          ? `ইব্রাহিমের প্রতিনিধি · ${msg.assistantName || activePersona.name.bn}`
-                          : `Ibrahim's Representative · ${msg.assistantName || activePersona.name.en}`}
+                        {msg.id.startsWith('d-call')
+                          ? (msg.lang ?? chatLang) === 'bn'
+                            ? '২৪/৭ লাইভ ভয়েস কল'
+                            : '24/7 Live Voice Call'
+                          : (msg.id === 'welcome' ? chatLang : msg.lang ?? chatLang) === 'bn'
+                            ? `ইব্রাহিমের প্রতিনিধি · ${msg.assistantName || activePersona.name.bn}`
+                            : `Ibrahim's Representative · ${msg.assistantName || activePersona.name.en}`}
                       </span>
                     )}
                     <div

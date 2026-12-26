@@ -860,24 +860,20 @@ export function preparePhoneSpeechText(text: string, lang: Language): string {
 
 export function buildVoiceCallGreeting(
   lang: Language,
-  assistantName: string
+  _assistantName?: string
 ): string {
-  const safeName =
-    assistantName.trim() || CHAT_ASSISTANT_PERSONAS[0].name[lang];
   return lang === 'bn'
-    ? `আসসালামু আলাইকুম! আমি ${safeName} বলছি, মোহাম্মদ ইব্রাহিমের অ্যাসিস্ট্যান্ট। ২৪/৭ যেকোনো প্রয়োজনেই সরাসরি কথা বলতে পারেন—বলুন, আজ আপনাকে কীভাবে সাহায্য করতে পারি?`
-    : `Assalamu Alaikum! This is ${safeName}, Assistant to Mohammad Ibrahim. We're here 24/7 whenever you need us—go ahead, how can I help you today?`;
+    ? `আসসালামু আলাইকুম! আমি মোহাম্মদ ইব্রাহিমের অ্যাসিস্ট্যান্ট বলছি। ২৪/৭ যেকোনো প্রয়োজনেই সরাসরি কথা বলতে পারেন—বলুন, আজ আপনাকে কীভাবে সাহায্য করতে পারি?`
+    : `Assalamu Alaikum! This is Mohammad Ibrahim's Assistant. We're here 24/7 whenever you need us—go ahead, how can I help you today?`;
 }
 
 export function buildCallLanguageSwitchedMessage(
   lang: Language,
-  assistantName: string
+  _assistantName?: string
 ): string {
-  const safeName =
-    assistantName.trim() || CHAT_ASSISTANT_PERSONAS[0].name[lang];
   return lang === 'bn'
-    ? `আসসালামু আলাইকুম! নিশ্চয়ই, এখন বাংলায় কথা বলছি। আমি ${safeName}—বলুন, কোন বিষয়ে জানতে চান?`
-    : `Assalamu Alaikum! Of course, let's switch to English. I'm ${safeName}—go ahead, how can I help?`;
+    ? `আসসালামু আলাইকুম! নিশ্চয়ই, এখন বাংলায় কথা বলছি—বলুন, কোন বিষয়ে জানতে চান?`
+    : `Assalamu Alaikum! Of course, let's switch to English—go ahead, how can I help?`;
 }
 
 /**
@@ -2872,7 +2868,8 @@ export function generateInstantSupportReply(
   query: string,
   lang: Language,
   data: PortfolioData,
-  assistantName?: string
+  assistantName?: string,
+  omitAssistantName = false
 ): SupportReply {
   const normalizedQuery = normalizeBanglaUnicode(query);
   const replyLang = detectConversationLanguage(normalizedQuery, lang);
@@ -3109,8 +3106,12 @@ export function generateInstantSupportReply(
       directMatch: true,
       text:
         replyLang === 'bn'
-          ? `${salamLead}আমি মোহাম্মদ ইব্রাহিমের অ্যাসিস্ট্যান্ট **${resolvedAssistant}** বলছি। ইব্রাহিমের প্রোফাইল, সার্ভিস, রেট, সিভি কিংবা Zoom ও অফলাইন মিটিং—যেকোনো বিষয়ে আমি আপনাকে সরাসরি সাহায্য করতে পারি।`
-          : `${salamLead}I am **${resolvedAssistant}**, Assistant to Mohammad Ibrahim. I'm right here to help with Ibrahim's profile, services, rates, CV, or Zoom & in-person meetings.`,
+          ? omitAssistantName
+            ? `${salamLead}আমি মোহাম্মদ ইব্রাহিমের অ্যাসিস্ট্যান্ট বলছি। ইব্রাহিমের প্রোফাইল, সার্ভিস, রেট, সিভি কিংবা Zoom ও অফলাইন মিটিং—যেকোনো বিষয়ে আমি আপনাকে সরাসরি সাহায্য করতে পারি।`
+            : `${salamLead}আমি মোহাম্মদ ইব্রাহিমের অ্যাসিস্ট্যান্ট **${resolvedAssistant}** বলছি। ইব্রাহিমের প্রোফাইল, সার্ভিস, রেট, সিভি কিংবা Zoom ও অফলাইন মিটিং—যেকোনো বিষয়ে আমি আপনাকে সরাসরি সাহায্য করতে পারি।`
+          : omitAssistantName
+            ? `${salamLead}I am Mohammad Ibrahim's Assistant. I'm right here to help with Ibrahim's profile, services, rates, CV, or Zoom & in-person meetings.`
+            : `${salamLead}I am **${resolvedAssistant}**, Assistant to Mohammad Ibrahim. I'm right here to help with Ibrahim's profile, services, rates, CV, or Zoom & in-person meetings.`,
       actions: [
         {
           label: replyLang === 'bn' ? 'সিভি দেখুন' : 'View Official CV',
@@ -3135,8 +3136,12 @@ export function generateInstantSupportReply(
       directMatch: true,
       text:
         replyLang === 'bn'
-          ? `${salamLead}আলহামদুলিল্লাহ, খুব ভালো আছি! আমি **${resolvedAssistant}** বলছি। আপনি কেমন আছেন? ইব্রাহিমের প্রজেক্ট, সার্ভিস, সিভি কিংবা Zoom/অফলাইন মিটিং—কোন বিষয়ে সাহায্য করতে পারি?`
-          : `${salamLead}Doing great, thank you for asking! I am **${resolvedAssistant}**. How can I help you today—would you like to review the CV, explore services, or invite Ibrahim for a Zoom/offline meeting?`,
+          ? omitAssistantName
+            ? `${salamLead}আলহামদুলিল্লাহ, খুব ভালো আছি! আপনি কেমন আছেন? ইব্রাহিমের প্রজেক্ট, সার্ভিস, সিভি কিংবা Zoom/অফলাইন মিটিং—কোন বিষয়ে সাহায্য করতে পারি?`
+            : `${salamLead}আলহামদুলিল্লাহ, খুব ভালো আছি! আমি **${resolvedAssistant}** বলছি। আপনি কেমন আছেন? ইব্রাহিমের প্রজেক্ট, সার্ভিস, সিভি কিংবা Zoom/অফলাইন মিটিং—কোন বিষয়ে সাহায্য করতে পারি?`
+          : omitAssistantName
+            ? `${salamLead}Doing great, thank you for asking! How can I help you today—would you like to review the CV, explore services, or invite Ibrahim for a Zoom/offline meeting?`
+            : `${salamLead}Doing great, thank you for asking! I am **${resolvedAssistant}**. How can I help you today—would you like to review the CV, explore services, or invite Ibrahim for a Zoom/offline meeting?`,
       actions: [
         {
           label: replyLang === 'bn' ? 'সিভি দেখুন' : 'View Official CV',
@@ -3163,8 +3168,12 @@ export function generateInstantSupportReply(
       text:
         replyLang === 'bn'
           ? feelingLow
-            ? `শুনে খারাপ লাগল—ইনশাআল্লাহ দ্রুত সব ঠিক হয়ে যাবে! আমি **${resolvedAssistant}** আছি, কোনো কাজে সাহায্য লাগলে বা মন হালকা করে কথা বলতে চাইলে বলুন।`
-            : `আলহামদুলিল্লাহ, শুনে খুব ভালো লাগল! আমি **${resolvedAssistant}**—ইব্রাহিমের সার্ভিস, প্যাকেজ, সিভি বা মিটিং নিয়ে কিছু জানতে চাইলে নির্দ্বিধায় বলুন।`
+            ? omitAssistantName
+              ? `শুনে খারাপ লাগল—ইনশাআল্লাহ দ্রুত সব ঠিক হয়ে যাবে! কোনো কাজে সাহায্য লাগলে বা কিছু জানতে চাইলে বলুন।`
+              : `শুনে খারাপ লাগল—ইনশাআল্লাহ দ্রুত সব ঠিক হয়ে যাবে! আমি **${resolvedAssistant}** আছি, কোনো কাজে সাহায্য লাগলে বা মন হালকা করে কথা বলতে চাইলে বলুন।`
+            : omitAssistantName
+              ? `আলহামদুলিল্লাহ, শুনে খুব ভালো লাগল! ইব্রাহিমের সার্ভিস, প্যাকেজ, সিভি বা মিটিং নিয়ে কিছু জানতে চাইলে নির্দ্বিধায় বলুন।`
+              : `আলহামদুলিল্লাহ, শুনে খুব ভালো লাগল! আমি **${resolvedAssistant}**—ইব্রাহিমের সার্ভিস, প্যাকেজ, সিভি বা মিটিং নিয়ে কিছু জানতে চাইলে নির্দ্বিধায় বলুন।`
           : feelingLow
             ? `Sorry to hear that—I hope things brighten up for you soon! Let me know if there's anything I can help with.`
             : `Glad to hear you're doing well! Feel free to ask anything about Ibrahim's services, packages, CV, or scheduling.`,
@@ -3291,8 +3300,12 @@ export function generateInstantSupportReply(
       directMatch: true,
       text:
         replyLang === 'bn'
-          ? `${salamPrefixOnly}আমি **${resolvedAssistant}**, মোঃ ইব্রাহিমের ২৪/৭ অ্যাসিস্ট্যান্ট। আমি ইব্রাহিমের **সিভি দেখানো ও ডাউনলোড**, **RNI Graphics সার্ভিস ও প্যাকেজ রেট**, **বিকাশ/নগদ বুকিং ও রিসিপ্ট**, **টিম পরিচিতি**, এবং **Zoom বা অফলাইন মিটিং সিডিউল** করতে সরাসরি সাহায্য করি।`
-          : `${salamPrefixOnly}I am **${resolvedAssistant}**, Md. Ibrahim's 24/7 assistant. I help visitors explore his **official CV**, **RNI Graphics services & package rates**, **bKash/Nagad booking & receipts**, **team roster**, and **Zoom or in-person meeting scheduling**.`,
+          ? omitAssistantName
+            ? `${salamPrefixOnly}আমি মোঃ ইব্রাহিমের ২৪/৭ অ্যাসিস্ট্যান্ট। আমি ইব্রাহিমের **সিভি দেখানো ও ডাউনলোড**, **RNI Graphics সার্ভিস ও প্যাকেজ রেট**, **বিকাশ/নগদ বুকিং ও রিসিপ্ট**, **টিম পরিচিতি**, এবং **Zoom বা অফলাইন মিটিং সিডিউল** করতে সরাসরি সাহায্য করি।`
+            : `${salamPrefixOnly}আমি **${resolvedAssistant}**, মোঃ ইব্রাহিমের ২৪/৭ অ্যাসিস্ট্যান্ট। আমি ইব্রাহিমের **সিভি দেখানো ও ডাউনলোড**, **RNI Graphics সার্ভিস ও প্যাকেজ রেট**, **বিকাশ/নগদ বুকিং ও রিসিপ্ট**, **টিম পরিচিতি**, এবং **Zoom বা অফলাইন মিটিং সিডিউল** করতে সরাসরি সাহায্য করি।`
+          : omitAssistantName
+            ? `${salamPrefixOnly}I am Md. Ibrahim's 24/7 assistant. I help visitors explore his **official CV**, **RNI Graphics services & package rates**, **bKash/Nagad booking & receipts**, **team roster**, and **Zoom or in-person meeting scheduling**.`
+            : `${salamPrefixOnly}I am **${resolvedAssistant}**, Md. Ibrahim's 24/7 assistant. I help visitors explore his **official CV**, **RNI Graphics services & package rates**, **bKash/Nagad booking & receipts**, **team roster**, and **Zoom or in-person meeting scheduling**.`,
       actions: [
         {
           label: replyLang === 'bn' ? 'সিভি দেখুন' : 'View Official CV',
@@ -4094,8 +4107,12 @@ export function generateInstantSupportReply(
       directMatch: true,
       text:
         replyLang === 'bn'
-          ? `ধন্যবাদ! আমি **${resolvedAssistant}** বলছি। বলুন, আজ ইব্রাহিমের প্রোফাইল, সার্ভিস, সিভি কিংবা Zoom ও অফলাইন মিটিং—কোন বিষয়ে সাহায্য করতে পারি?`
-          : `Thank you! I am **${resolvedAssistant}**. How can I help you today with Ibrahim's profile, services, CV, or scheduling a Zoom/offline meeting?`,
+          ? omitAssistantName
+            ? `ধন্যবাদ! বলুন, আজ ইব্রাহিমের প্রোফাইল, সার্ভিস, সিভি কিংবা Zoom ও অফলাইন মিটিং—কোন বিষয়ে সাহায্য করতে পারি?`
+            : `ধন্যবাদ! আমি **${resolvedAssistant}** বলছি। বলুন, আজ ইব্রাহিমের প্রোফাইল, সার্ভিস, সিভি কিংবা Zoom ও অফলাইন মিটিং—কোন বিষয়ে সাহায্য করতে পারি?`
+          : omitAssistantName
+            ? `Thank you! How can I help you today with Ibrahim's profile, services, CV, or scheduling a Zoom/offline meeting?`
+            : `Thank you! I am **${resolvedAssistant}**. How can I help you today with Ibrahim's profile, services, CV, or scheduling a Zoom/offline meeting?`,
       actions: [
         {
           label: replyLang === 'bn' ? 'সিভি দেখুন' : 'View Official CV',
@@ -4115,8 +4132,12 @@ export function generateInstantSupportReply(
       directMatch: true,
       text:
         replyLang === 'bn'
-          ? `${userSaidSalam ? 'ওয়ালাইকুমুস সালাম!' : 'আসসালামু আলাইকুম!'} আমি **${resolvedAssistant}** বলছি। ডিজাইন, ভিডিও, ওয়েবসাইট প্রজেক্ট, সিভি দেখা কিংবা Zoom ও অফলাইন মিটিং—যেকোনো প্রশ্ন করতে পারেন, এখনই সাহায্য করছি।`
-          : `${userSaidSalam ? 'Wa Alaikum Assalam!' : 'Assalamu Alaikum!'} I am **${resolvedAssistant}**. Whether you're planning a design, video, or web project, need IT support, want to preview the CV, or book a Zoom/offline meeting, let me know how I can help.`,
+          ? omitAssistantName
+            ? `${userSaidSalam ? 'ওয়ালাইকুমুস সালাম!' : 'আসসালামু আলাইকুম!'} ডিজাইন, ভিডিও, ওয়েবসাইট প্রজেক্ট, সিভি দেখা কিংবা Zoom ও অফলাইন মিটিং—যেকোনো প্রশ্ন করতে পারেন, এখনই সাহায্য করছি।`
+            : `${userSaidSalam ? 'ওয়ালাইকুমুস সালাম!' : 'আসসালামু আলাইকুম!'} আমি **${resolvedAssistant}** বলছি। ডিজাইন, ভিডিও, ওয়েবসাইট প্রজেক্ট, সিভি দেখা কিংবা Zoom ও অফলাইন মিটিং—যেকোনো প্রশ্ন করতে পারেন, এখনই সাহায্য করছি।`
+          : omitAssistantName
+            ? `${userSaidSalam ? 'Wa Alaikum Assalam!' : 'Assalamu Alaikum!'} Whether you're planning a design, video, or web project, need IT support, want to preview the CV, or book a Zoom/offline meeting, let me know how I can help.`
+            : `${userSaidSalam ? 'Wa Alaikum Assalam!' : 'Assalamu Alaikum!'} I am **${resolvedAssistant}**. Whether you're planning a design, video, or web project, need IT support, want to preview the CV, or book a Zoom/offline meeting, let me know how I can help.`,
       actions: [
         {
           label: replyLang === 'bn' ? 'সিভি দেখুন' : 'View Official CV',
@@ -4296,8 +4317,12 @@ export function generateInstantSupportReply(
     directMatch: false,
     text:
       replyLang === 'bn'
-        ? `${salamPrefixOnly}অবশ্যই সাহায্য করছি! আমি **${resolvedAssistant}** (${data.profile.name.bn}-এর অ্যাসিস্ট্যান্ট)। ইব্রাহিমের প্রোফাইল (CST, RNI Graphics), ডিজাইন-ভিডিও-ওয়েব সেবা, প্যাকেজ রেট, বিকাশ/নগদ বুকিং ও সিভি সম্পর্কে যেকোনো প্রশ্ন করতে পারেন, কিংবা **Zoom বা অফলাইনে সরাসরি মিটিং**-এর আমন্ত্রণ পাঠাতে পারেন অথবা ২৪/৭ হটলাইন (**${data.contact.serviceHotlines24x7[0]}**) ও হোয়াটসঅ্যাপে যোগাযোগ করতে পারেন।`
-        : `${salamPrefixOnly}I'd be happy to help with that! I'm **${resolvedAssistant}**, assisting **${data.profile.name.en}**. Ask me anything about his background (NPC CST, RNI Graphics), service packages, bKash/Nagad booking, or official CV—or send a **Zoom or Offline Meeting** invite or reach our 24/7 line at **${data.contact.serviceHotlines24x7[0]}**.`,
+        ? omitAssistantName
+          ? `${salamPrefixOnly}অবশ্যই সাহায্য করছি! ইব্রাহিমের প্রোফাইল (CST, RNI Graphics), ডিজাইন-ভিডিও-ওয়েব সেবা, প্যাকেজ রেট, বিকাশ/নগদ বুকিং ও সিভি সম্পর্কে যেকোনো প্রশ্ন করতে পারেন, কিংবা **Zoom বা অফলাইনে সরাসরি মিটিং**-এর আমন্ত্রণ পাঠাতে পারেন অথবা ২৪/৭ হটলাইন (**${data.contact.serviceHotlines24x7[0]}**) ও হোয়াটসঅ্যাপে যোগাযোগ করতে পারেন।`
+          : `${salamPrefixOnly}অবশ্যই সাহায্য করছি! আমি **${resolvedAssistant}** (${data.profile.name.bn}-এর অ্যাসিস্ট্যান্ট)। ইব্রাহিমের প্রোফাইল (CST, RNI Graphics), ডিজাইন-ভিডিও-ওয়েব সেবা, প্যাকেজ রেট, বিকাশ/নগদ বুকিং ও সিভি সম্পর্কে যেকোনো প্রশ্ন করতে পারেন, কিংবা **Zoom বা অফলাইনে সরাসরি মিটিং**-এর আমন্ত্রণ পাঠাতে পারেন অথবা ২৪/৭ হটলাইন (**${data.contact.serviceHotlines24x7[0]}**) ও হোয়াটসঅ্যাপে যোগাযোগ করতে পারেন।`
+        : omitAssistantName
+          ? `${salamPrefixOnly}I'd be happy to help with that! Ask me anything about **${data.profile.name.en}**'s background (NPC CST, RNI Graphics), service packages, bKash/Nagad booking, or official CV—or send a **Zoom or Offline Meeting** invite or reach our 24/7 line at **${data.contact.serviceHotlines24x7[0]}**.`
+          : `${salamPrefixOnly}I'd be happy to help with that! I'm **${resolvedAssistant}**, assisting **${data.profile.name.en}**. Ask me anything about his background (NPC CST, RNI Graphics), service packages, bKash/Nagad booking, or official CV—or send a **Zoom or Offline Meeting** invite or reach our 24/7 line at **${data.contact.serviceHotlines24x7[0]}**.`,
     actions: [
       {
         label: replyLang === 'bn' ? 'সিভি দেখুন' : 'View Official CV',
@@ -4342,7 +4367,7 @@ export function generateHumanVoiceCallReply(
   const replyLang = detectConversationLanguage(normalizedQuery, lang);
   const resolvedAssistant = resolveAssistantNameForLang(assistantName, replyLang);
   const q = normalizedQuery.toLowerCase();
-  const baseReply = generateInstantSupportReply(query, replyLang, data, resolvedAssistant);
+  const baseReply = generateInstantSupportReply(query, replyLang, data, resolvedAssistant, true);
 
   let naturalText = '';
   let directMatch = baseReply.directMatch !== false;
