@@ -30,6 +30,7 @@ import {
   buildVoiceCallGreeting,
   buildWhatsAppUrl,
   CHAT_ASSISTANT_PERSONAS,
+  CHAT_FEMALE_ASSISTANT_PERSONAS,
   clampVoiceSpeed,
   copyTextToClipboard,
   detectConversationLanguage,
@@ -42,6 +43,7 @@ import {
   getAssistantPersonaByStep,
   getDeskQuickFollowUps,
   getDeskQuickTopics,
+  isBanglaBrowserVoiceLikelyFemale,
   isStaticHostingRuntime,
   LIVE_CHAT_BRAND_NAME,
   parseChatBlocks,
@@ -237,18 +239,22 @@ export function LiveChatWidget({
     }
     return 0;
   });
-  const effectivePersonas = useMemo<ChatAssistantPersona[]>(() => {
-    return CHAT_ASSISTANT_PERSONAS.map((persona) => ({
-      ...persona,
-      voiceGender: 'male' as const,
-    }));
-  }, []);
-  const activePersona = getAssistantPersonaByStep(personaStep, effectivePersonas);
-
   // 24/7 Live Voice Call states
   const [callActive, setCallActive] = useState(false);
   const [callPhase, setCallPhase] = useState<CallPhase>('connecting');
   const [callLang, setCallLang] = useState<Language>(lang);
+  const [useFemaleBnPersona, setUseFemaleBnPersona] = useState<boolean>(false);
+  const getPersonaPool = (targetLang: Language): ChatAssistantPersona[] =>
+    useFemaleBnPersona && targetLang === 'bn'
+      ? CHAT_FEMALE_ASSISTANT_PERSONAS
+      : CHAT_ASSISTANT_PERSONAS;
+  const effectivePersonas = useMemo<ChatAssistantPersona[]>(() => {
+    const activeUiLang = callActive ? callLang : chatLang;
+    return useFemaleBnPersona && activeUiLang === 'bn'
+      ? CHAT_FEMALE_ASSISTANT_PERSONAS
+      : CHAT_ASSISTANT_PERSONAS;
+  }, [useFemaleBnPersona, callActive, callLang, chatLang]);
+  const activePersona = getAssistantPersonaByStep(personaStep, effectivePersonas);
   const [callSeconds, setCallSeconds] = useState(0);
   const [micMuted, setMicMuted] = useState(false);
   const [speakerMuted, setSpeakerMuted] = useState(false);
@@ -268,7 +274,9 @@ export function LiveChatWidget({
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
           return parsed.map((m) =>
-            m && isLegacyFemaleAssistantName(m.assistantName)
+            m &&
+            !isStaticHostingRuntime() &&
+            isLegacyFemaleAssistantName(m.assistantName)
               ? { ...m, assistantName: activePersona.name[lang] }
               : m
           );
@@ -432,6 +440,33 @@ export function LiveChatWidget({
       active = false;
     };
   }, []);
+
+  // On static hosting (or without server Gemini male TTS), detect whether the browser's
+  // Bengali voice is female so we give her a matching female Bangladeshi representative name.
+  useEffect(() => {
+    if (!isStaticHostingRuntime() && geminiConfigured === true) {
+      setUseFemaleBnPersona(false);
+      return;
+    }
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      return;
+    }
+    const checkBnVoiceGender = () => {
+      try {
+        const voices = window.speechSynthesis.getVoices?.() ?? [];
+        if (voices.length === 0) return;
+        setUseFemaleBnPersona(isBanglaBrowserVoiceLikelyFemale(voices));
+      } catch {
+        // Ignore speechSynthesis access errors
+      }
+    };
+    checkBnVoiceGender();
+    const synth = window.speechSynthesis;
+    synth.addEventListener?.('voiceschanged', checkBnVoiceGender);
+    return () => {
+      synth.removeEventListener?.('voiceschanged', checkBnVoiceGender);
+    };
+  }, [geminiConfigured]);
 
   useEffect(() => {
     const welcome = buildWelcomeMessage(chatLang, data.profile.cvPdfUrl, activePersona);
@@ -1196,20 +1231,18 @@ export function LiveChatWidget({
         window.speechSynthesis.resume?.();
 
         const voicePick = selectPreferredBrowserVoice(voices, targetLang);
+        if (
+          targetLang === 'bn' &&
+          voices.length > 0 &&
+          (isStaticHostingRuntime() || geminiConfigured !== true)
+        ) {
+          setUseFemaleBnPersona(isBanglaBrowserVoiceLikelyFemale(voices));
+        }
         const enVoicePick =
           targetLang === 'bn' ? selectPreferredBrowserVoice(voices, 'en') : voicePick;
 
         type SpeakStage = 'primary' | 'bn-in' | 'banglish';
         const hasNativeBnVoice = targetLang === 'bn' && Boolean(voicePick.voice);
-        if (targetLang === 'bn' && hasNativeBnVoice && !voicePick.isExplicitMale) {
-          const maleVoiceHint =
-            'এই ব্রাউজারে পুরুষ বাংলা ভয়েস না থাকায় কণ্ঠস্বর ভারী করে শোনানো হচ্ছে। একদম স্বাভাবিক পুরুষ বাংলা কণ্ঠ পেতে Microsoft Edge (Pradeep/Bashkar) ব্যবহার করুন।';
-          if (!allowOutsideCall) {
-            setCallMicHint(maleVoiceHint);
-          } else {
-            setChatVoiceHint(maleVoiceHint);
-          }
-        }
         let stage: SpeakStage = 'primary';
         let activeChunks = splitTextIntoSpeechChunks(spokenText, targetLang);
         let chunkIdx = 0;
@@ -1294,7 +1327,7 @@ export function LiveChatWidget({
             utterance.lang = 'bn-IN';
             safeAssignVoice(bnInPick?.voice ?? null);
             utterance.rate = clampRate(bnInPick?.rate ?? voicePick.rate);
-            utterance.pitch = bnInPick ? bnInPick.pitch : 0.62;
+            utterance.pitch = bnInPick ? bnInPick.pitch : 1;
           } else {
             utterance.lang = voicePick.lang;
             safeAssignVoice(voicePick.voice);
@@ -1302,7 +1335,7 @@ export function LiveChatWidget({
             utterance.pitch = voicePick.voice
               ? voicePick.pitch
               : targetLang === 'bn'
-                ? 0.62
+                ? 1
                 : voicePick.pitch;
           }
 
@@ -1928,7 +1961,8 @@ export function LiveChatWidget({
     setCallPhase('thinking');
     callPhaseRef.current = 'thinking';
 
-    const assistantName = activePersona.name[replyLang];
+    const replyPersona = getAssistantPersonaByStep(personaStep, getPersonaPool(replyLang));
+    const assistantName = replyPersona.name[replyLang];
     setCallTurns((prev) => [
       ...prev.slice(-8),
       {
@@ -2083,7 +2117,11 @@ export function LiveChatWidget({
     setIsOpen(true);
 
     const initialCallLang = chatLangRef.current;
-    const assistantName = activePersona.name[initialCallLang];
+    const initialPersona = getAssistantPersonaByStep(
+      personaStep,
+      getPersonaPool(initialCallLang)
+    );
+    const assistantName = initialPersona.name[initialCallLang];
     const greeting = buildVoiceCallGreeting(initialCallLang, assistantName);
 
     setCallLang(initialCallLang);
@@ -2185,7 +2223,8 @@ export function LiveChatWidget({
     stopActiveSpeech();
     stopVoiceRecognition();
 
-    const assistantName = activePersona.name[nextLang];
+    const switchPersona = getAssistantPersonaByStep(personaStep, getPersonaPool(nextLang));
+    const assistantName = switchPersona.name[nextLang];
     const switchText = buildCallLanguageSwitchedMessage(nextLang, assistantName);
     setCallTurns((prev) => [
       ...prev.slice(-8),
@@ -2387,7 +2426,7 @@ export function LiveChatWidget({
     if (turnStep !== personaStep) {
       setPersonaStep(turnStep);
     }
-    const turnPersona = getAssistantPersonaByStep(turnStep, effectivePersonas);
+    const turnPersona = getAssistantPersonaByStep(turnStep, getPersonaPool(replyLang));
     const turnAssistantName = turnPersona.name[replyLang];
 
     setIsSending(true);

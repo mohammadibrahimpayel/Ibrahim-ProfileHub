@@ -21,6 +21,7 @@ import {
   buildWhatsAppReceiptMessage,
   buildWhatsAppUrl,
   CHAT_ASSISTANT_PERSONAS,
+  CHAT_FEMALE_ASSISTANT_PERSONAS,
   clampVoiceSpeed,
   computeInitials,
   containsIslamicSalam,
@@ -39,6 +40,7 @@ import {
   getDeskQuickTopics,
   getHiringRoleTrackById,
   HIRING_ROLE_TRACKS,
+  isBanglaBrowserVoiceLikelyFemale,
   isGreetingStart,
   isStaticHostingRuntime,
   isValidPdfBytes,
@@ -1397,9 +1399,16 @@ test('selectPreferredBrowserVoice strictly picks male English and Bengali voices
     'bn'
   );
   assert.equal(bnUnderscorePick.lang, 'bn-BD');
-  assert.equal(bnUnderscorePick.pitch, 0.64);
+  assert.equal(bnUnderscorePick.voiceGender, 'female');
+  assert.equal(bnUnderscorePick.pitch, 1);
+  assert.equal(
+    isBanglaBrowserVoiceLikelyFemale([
+      { name: 'Bangla Android Voice', lang: 'bn_BD', localService: false },
+    ]),
+    true
+  );
 
-  // Male bn-IN (Microsoft Bashkar) must beat female bn-BD (Microsoft Nabanita)
+  // Male bn-IN (Microsoft Bashkar) must beat female bn-BD (Microsoft Nabanita) and keep male persona
   const bnMaleInBeatsFemaleBd = selectPreferredBrowserVoice(
     [
       { name: 'Microsoft Nabanita Online (Natural)', lang: 'bn-BD', localService: false },
@@ -1409,22 +1418,38 @@ test('selectPreferredBrowserVoice strictly picks male English and Bengali voices
   );
   assert.equal(bnMaleInBeatsFemaleBd.voice?.name, 'Microsoft Bashkar Online (Natural)');
   assert.equal(bnMaleInBeatsFemaleBd.isExplicitMale, true);
+  assert.equal(bnMaleInBeatsFemaleBd.voiceGender, 'male');
   assert.equal(bnMaleInBeatsFemaleBd.pitch, 0.92);
+  assert.equal(
+    isBanglaBrowserVoiceLikelyFemale([
+      { name: 'Microsoft Nabanita Online (Natural)', lang: 'bn-BD', localService: false },
+      { name: 'Microsoft Bashkar Online (Natural)', lang: 'bn-IN', localService: false },
+    ]),
+    false
+  );
 
-  // Known female Bengali voices (Google বাংলা, Piya, Android bn-bd-x-ban) must get strong male pitch shift
+  // Known female Bengali voices (Google বাংলা, Piya) keep natural female pitch matching female persona names
   const googleBnFemale = selectPreferredBrowserVoice(
     [{ name: 'Google বাংলা', lang: 'bn-BD', localService: false }],
     'bn'
   );
   assert.equal(googleBnFemale.isExplicitMale, false);
-  assert.equal(googleBnFemale.pitch, 0.64);
+  assert.equal(googleBnFemale.voiceGender, 'female');
+  assert.equal(googleBnFemale.pitch, 1);
+  assert.equal(
+    isBanglaBrowserVoiceLikelyFemale([
+      { name: 'Google বাংলা', lang: 'bn-BD', localService: false },
+    ]),
+    true
+  );
 
   const iosPiyaFemale = selectPreferredBrowserVoice(
     [{ name: 'Piya', lang: 'bn-IN', localService: true }],
     'bn'
   );
   assert.equal(iosPiyaFemale.isExplicitMale, false);
-  assert.equal(iosPiyaFemale.pitch, 0.62);
+  assert.equal(iosPiyaFemale.voiceGender, 'female');
+  assert.equal(iosPiyaFemale.pitch, 1);
 
   const androidBnLocal = selectPreferredBrowserVoice(
     [
@@ -1435,6 +1460,26 @@ test('selectPreferredBrowserVoice strictly picks male English and Bengali voices
   );
   assert.equal(androidBnLocal.voice?.name, 'bn-in-x-bnm-local');
   assert.equal(androidBnLocal.isExplicitMale, true);
+  assert.equal(androidBnLocal.voiceGender, 'male');
+
+  // Female persona names translate cleanly and never get replaced by male names
+  assert.equal(CHAT_FEMALE_ASSISTANT_PERSONAS.length, 3);
+  const femaleReplyBn = generateInstantSupportReply(
+    'আসসালামুয়ালাইকুম',
+    'bn',
+    DEFAULT_PORTFOLIO_DATA,
+    'Nusrat Jahan'
+  );
+  assert.match(femaleReplyBn.text, /নুসরাত জাহান/);
+  assert.equal(femaleReplyBn.text.includes('আরিয়ান মাহমুদ'), false);
+  const femaleVoiceBn = generateHumanVoiceCallReply(
+    'আসসালামুয়ালাইকুম',
+    'bn',
+    DEFAULT_PORTFOLIO_DATA,
+    'Farhana Rahman'
+  );
+  assert.match(femaleVoiceBn.text, /ফারহানা রহমান/);
+  assert.equal(femaleVoiceBn.text.includes('আরিয়ান মাহমুদ'), false);
 });
 
 test('splitTextIntoSpeechChunks splits long Bengali replies cleanly without exceeding chunk limit', () => {

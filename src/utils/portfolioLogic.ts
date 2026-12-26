@@ -140,6 +140,7 @@ export interface BrowserVoiceSelection<T extends BrowserVoiceCandidate = Browser
   voice: T | null;
   lang: string;
   isExplicitMale: boolean;
+  voiceGender: 'male' | 'female';
   rate: number;
   pitch: number;
 }
@@ -224,29 +225,40 @@ export function selectPreferredBrowserVoice<T extends BrowserVoiceCandidate>(
   const normalizedLang = (
     preferred?.lang || (targetLang === 'bn' ? 'bn-BD' : 'en-GB')
   ).replace(/_/g, '-');
-  const isRemoteBnVoice =
-    targetLang === 'bn' && Boolean(preferred) && preferred?.localService === false;
+  const voiceGender: 'male' | 'female' =
+    targetLang === 'bn' && !matchedExplicitMale ? 'female' : 'male';
 
   return {
     voice: preferred,
     lang: normalizedLang,
     isExplicitMale: matchedExplicitMale,
+    voiceGender,
     rate:
       targetLang === 'bn'
         ? matchedExplicitMale
           ? 0.94
-          : 0.93
+          : 0.96
         : matchedExplicitMale
           ? 0.98
           : 0.93,
     pitch: matchedExplicitMale
       ? 0.92
       : targetLang === 'bn'
-        ? isRemoteBnVoice
-          ? 0.64
-          : 0.62
+        ? 1
         : 0.62,
   };
+}
+
+export function isBanglaBrowserVoiceLikelyFemale(
+  voices: BrowserVoiceCandidate[]
+): boolean {
+  if (!Array.isArray(voices) || voices.length === 0) return false;
+  const pick = selectPreferredBrowserVoice(voices, 'bn');
+  if (pick.isExplicitMale) return false;
+  // When a non-male Bengali voice exists (e.g., Google বাংলা, Piya, Nabanita, Tanishaa, bn-bd-x-ban)
+  // or no Bengali voice is listed so the OS falls back to its default bn-BD voice (female on Android/Chrome/Windows),
+  // report female so the representative uses a matching female Bangladeshi name.
+  return true;
 }
 
 export function splitTextIntoSpeechChunks(
@@ -620,6 +632,45 @@ export const CHAT_ASSISTANT_PERSONAS: ChatAssistantPersona[] = [
   },
 ];
 
+export const CHAT_FEMALE_ASSISTANT_PERSONAS: ChatAssistantPersona[] = [
+  {
+    id: 'primary',
+    name: {
+      en: 'Nusrat Jahan',
+      bn: 'নুসরাত জাহান',
+    },
+    title: {
+      en: 'Lead Executive Coordinator · Assistant to Md. Ibrahim',
+      bn: 'লিড এক্সিকিউটিভ কো-অর্ডিনেটর · মোঃ ইব্রাহিমের প্রতিনিধি',
+    },
+    voiceGender: 'female',
+  },
+  {
+    id: 'secondary',
+    name: {
+      en: 'Farhana Rahman',
+      bn: 'ফারহানা রহমান',
+    },
+    title: {
+      en: 'Client & Operations Liaison · Assistant to Md. Ibrahim',
+      bn: 'ক্লায়েন্ট ও অপারেশন লিয়াজোঁ · মোঃ ইব্রাহিমের প্রতিনিধি',
+    },
+    voiceGender: 'female',
+  },
+  {
+    id: 'tertiary',
+    name: {
+      en: 'Tasnim Akter',
+      bn: 'তাসনিম আক্তার',
+    },
+    title: {
+      en: 'Technical & Media Desk Lead · Assistant to Md. Ibrahim',
+      bn: 'টেকনিক্যাল ও মিডিয়া ডেস্ক লিড · মোঃ ইব্রাহিমের প্রতিনিধি',
+    },
+    voiceGender: 'female',
+  },
+];
+
 // Primary representative leads most turns, with rotating shifts across active desk personas
 const ASSISTANT_ROTATION_PATTERN = [0, 0, 1, 0, 2, 0] as const;
 
@@ -874,7 +925,7 @@ function resolveAssistantNameForLang(
   const trimmed = assistantName?.trim();
   if (!trimmed) return CHAT_ASSISTANT_PERSONAS[0].name[replyLang];
   const lower = trimmed.toLowerCase();
-  const matchedPersona = CHAT_ASSISTANT_PERSONAS.find(
+  const matchedPersona = [...CHAT_ASSISTANT_PERSONAS, ...CHAT_FEMALE_ASSISTANT_PERSONAS].find(
     (p) => p.name.en.toLowerCase() === lower || p.name.bn === trimmed
   );
   if (matchedPersona) {
